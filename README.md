@@ -15,7 +15,7 @@ Si passa alla fase successiva solo quando tutti i test della fase sono verdi.
 - [x] **Fase 0 · Fondamenta e sicurezza:** progetto, accesso con ruoli (titolare / dipendente), regole del database, registro attività non modificabile, controlli automatici
 - [x] **Fase 1 · Dati e calcolo litri:** tessere (una per targa), rifornimenti, bonus dati, annullamento solo dal titolare, calcolo dei litri uguale in app e database
 - [x] **Fase 2 · Inserimento a mano:** ricerca per targa, creazione tessera, inserimento di più righe tutto-o-niente (è anche il piano B)
-- [ ] **Fase 3 · Foto e lettura Gemini**
+- [x] **Fase 3 · Foto e lettura Gemini:** foto ridotta nel telefono, lettura a schema fisso, righe proposte nel modulo, foto mai salvata, ripiego automatico sull'inserimento a mano
 - [ ] **Fase 4 · Controlli e conferma**
 - [ ] **Fase 5 · Registro bonus dati**
 - [ ] **Fase 6 · Ricerca e pannello**
@@ -44,6 +44,7 @@ gli account, sul computer del titolare.
 | `npm run lint` · `npm run typecheck` | Controllo del codice |
 | `npm run build` · `npm run verifica-bundle` | Compila e verifica che nessuna chiave segreta finisca nel browser |
 | `npm run crea-utente -- --email … --nome "…" --ruolo dipendente` | Crea un account |
+| `npm run valuta-lettura` | Misura la precisione della lettura su foto vere in `prove-tessere/` |
 | `npm run controlla-config` | Controlla le chiavi in `.env.local` (aggiungi `-- --prova-gemini` per provare Gemini) |
 
 I test del database creano un database temporaneo su un PostgreSQL 16 locale
@@ -59,6 +60,7 @@ Supabase che servono (`tests/db/shim-supabase.sql`). Su GitHub girano da soli a 
 | `src/lib/instradamento.ts` | Pagine pubbliche, aree per ruolo, redirect sicuri dopo il login |
 | `src/lib/env.ts`, `src/lib/server/env.ts` | Configurazione pubblica e segreta, validate |
 | `src/lib/dominio/` | Regole della campagna: targa, righe di rifornimento, calcolo del saldo |
+| `src/lib/server/gemini.ts`, `src/lib/dominio/lettura.ts` | Chiamata a Gemini e controllo di ciò che restituisce |
 | `src/lib/server/` | Codice solo-server: client Supabase, utente corrente, registro attività |
 | `src/app/login/` | Pagina e azioni di accesso/uscita |
 | `src/app/tessera/` | Pagina della tessera: riepilogo, righe, bonus, inserimento a mano |
@@ -66,5 +68,6 @@ Supabase che servono (`tests/db/shim-supabase.sql`). Su GitHub girano da soli a 
 | `scripts/crea-utente.mts` | Creazione account (titolare o dipendente) |
 | `scripts/controlla-configurazione.mts` | Controlla `.env.local` senza mostrare le chiavi |
 | `configurazione/LEGGIMI.md` | Dove e come inserire le chiavi |
+| `scripts/valuta-lettura.mts` | Confronta la lettura di Gemini con i risultati giusti scritti a mano |
 | `scripts/verifica-bundle.mjs` | Cerca chiavi segrete nel codice spedito al browser |
 | `tests/unit`, `tests/db` | Test |

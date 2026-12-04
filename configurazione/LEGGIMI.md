@@ -43,6 +43,7 @@ GEMINI_API_KEY=AQ.Ab8...la-tua-chiave...   (oppure AIzaSy..., dipende dall'accou
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase → Project Settings → API Keys | Sì |
 | `SUPABASE_SECRET_KEY` | Supabase → Project Settings → API Keys (*secret*) | **No, mai** |
 | `GEMINI_API_KEY` | aistudio.google.com/apikey | Sì (dalla Fase 3) |
+| `GEMINI_MODEL` | Facoltativo: lascia vuoto (usa `gemini-3.5-flash-lite`) | Solo se lo cambi |
 
 ## 3. Controlla
 

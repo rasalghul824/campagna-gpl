@@ -71,11 +71,22 @@ if (process.argv.includes("--prova-gemini")) {
     ko("Prova Gemini: manca GEMINI_API_KEY");
   } else {
     try {
-      const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1", {
+      const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000", {
         headers: { "x-goog-api-key": chiave },
       });
-      if (r.ok) ok("Gemini risponde: la chiave funziona");
-      else ko(`Gemini ha rifiutato la chiave (codice ${r.status})`);
+      if (!r.ok) {
+        ko(`Gemini ha rifiutato la chiave (codice ${r.status})`);
+      } else {
+        ok("Gemini risponde: la chiave funziona");
+        const modello = (process.env.GEMINI_MODEL ?? "").trim() || "gemini-3.5-flash-lite";
+        const elenco = ((await r.json()) as { models?: { name: string }[] }).models ?? [];
+        if (elenco.some((m) => m.name === `models/${modello}`)) ok(`Modello ${modello} disponibile`);
+        else {
+          const flash = elenco.map((m) => m.name.replace("models/", "")).filter((n) => /flash/.test(n)).slice(0, 8);
+          ko(`Modello ${modello} non disponibile per questa chiave. Disponibili: ${flash.join(", ") || "nessun flash"}`);
+          console.log("    Scegline uno e mettilo in GEMINI_MODEL= nel file .env.local");
+        }
+      }
     } catch (e) {
       ko(`Gemini non raggiungibile: ${(e as Error).message}`);
     }

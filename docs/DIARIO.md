@@ -86,3 +86,35 @@ nell'elenco vede "tu" o "collega". I nomi completi saranno nel pannello del tito
 
 **Controllo incrociato in pagina.** Ogni pagina della tessera ricalcola il saldo nell'app e lo confronta con
 quello del database: se non coincidono compare un avviso rosso.
+
+## 4 dicembre 2026 · Fase 3
+
+**La foto non si salva.** Viene ridotta nel telefono, mandata a Gemini e scartata; nel telefono resta solo in
+memoria, per confrontarla con le righe proposte. Niente archivio di foto con targhe: meno dati personali, niente
+spazio occupato su Supabase.
+
+**Gemini propone, il dipendente decide.** La lettura riempie il modulo della Fase 2: le righe si vedono, si
+correggono e si salvano con lo stesso pulsante, con gli stessi controlli. Le righe salvate dopo una lettura
+sono segnate con origine "foto".
+
+**Mai scartare in silenzio.** Una riga incerta, senza timbro o con valori fuori regola viene proposta con un
+avviso giallo, non tolta: è il dipendente a guardare la foto e decidere.
+
+**Targa diversa = conferma obbligatoria.** Se sulla foto c'è un'altra targa, il pulsante Salva si sblocca solo
+dopo aver spuntato "ho controllato". Gemini può sbagliare una lettera, quindi non si blocca del tutto.
+
+**Ogni errore porta al modulo manuale.** Quota esaurita, chiave sbagliata, rete assente, risposta strana: il
+dipendente vede un messaggio chiaro e continua a mano. L'app non si ferma mai per colpa della lettura.
+
+**Modello configurabile.** Predefinito `gemini-3.5-flash-lite` (veloce, economico); si cambia con
+`GEMINI_MODEL` senza toccare il codice. `npm run controlla-config -- --prova-gemini` dice se il modello è
+disponibile per la chiave.
+
+**Istruzioni contro testi estranei.** Le istruzioni a Gemini dicono di ignorare qualsiasi testo che non faccia
+parte della tessera, e comunque la risposta passa per uno schema rigido e per gli stessi controlli dell'inserimento a mano.
+
+**Privacy.** Sul piano gratuito Google può usare le foto per migliorare i suoi servizi e le sue condizioni
+chiedono di non inviare dati personali (la targa lo è). Decisione del titolare: per ora piano gratuito;
+da indicare nell'informativa ai clienti. Passare al piano a pagamento non richiede modifiche al codice.
+
+**Da fare:** misurare la precisione su 30–50 tessere vere con `npm run valuta-lettura`.

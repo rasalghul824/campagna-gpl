@@ -64,13 +64,25 @@ funzione SQL `aggiungi_rifornimenti` che salva tutto o niente e scrive nel regis
 
 **Da provare con il vero Supabase:** ricerca, creazione tessera, inserimento e messaggi d'errore dal telefono.
 
-## Fase 3 · Foto e lettura Gemini
+## Fase 3 · Foto e lettura Gemini ✅ (manca la misura su tessere vere)
 
-**Costruire:** foto compressa sul telefono, invio al server, Gemini restituisce JSON a schema fisso,
-validazione dei campi; foto cancellata dopo la conferma.
+**Costruito:** pulsante "Fotografa la tessera" nella pagina della tessera; foto ridotta nel telefono (lato
+massimo 1600 px, sotto 900 KB); controllo che sia davvero un'immagine (dai primi byte); chiamata a Gemini con
+istruzioni fisse e risposta JSON a schema fisso; controllo della risposta; righe nuove proposte nel modulo,
+con avvisi gialli sulle righe incerte, senza timbro o con valori fuori regola; righe già registrate saltate;
+conferma obbligatoria se la targa sulla foto è diversa; foto mai salvata (resta solo nel telefono per il
+confronto); ogni lettura annotata nel registro; modello cambiabile con `GEMINI_MODEL`.
 
-**Test:** 30–50 tessere vere con risultato atteso (si misura l'errore); foto storta, scura, sfocata;
-quota finita o JSON errato → si passa al modulo manuale.
+**Test che devono passare:**
+- [x] Righe lette proposte con litri all'italiana; righe già registrate saltate; righe annullate riproposte
+- [x] Targa diversa o illeggibile → avviso e conferma obbligatoria prima di salvare
+- [x] Righe incerte, senza timbro, con litri oltre 150 o data futura → proposte con avviso, mai scartate in silenzio
+- [x] Risposta fuori schema, non JSON o vuota → messaggio e si prosegue a mano
+- [x] Quota finita, chiave errata, rete assente, attesa troppo lunga → messaggio specifico e si prosegue a mano
+- [x] La chiave va nell'intestazione, mai nell'indirizzo; senza chiave non parte nessuna chiamata
+- [x] File che non sono immagini rifiutati anche se si chiamano .jpg
+- [x] La chiave Gemini non finisce nel codice del browser
+- [ ] **30–50 tessere vere** con risultato atteso: `npm run valuta-lettura` (servono le foto)
 
 ## Fase 4 · Controlli e conferma
 
