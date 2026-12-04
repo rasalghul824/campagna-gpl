@@ -9,6 +9,8 @@ import { BONUS_EURO, SOGLIA_LITRI } from "@/lib/dominio/regole";
 import { richiediUtente } from "@/lib/server/utente";
 import { bonusTessera, riepilogoPerTarga, righeTessera } from "@/lib/server/tessere";
 import { InserimentoTessera } from "./inserimento-tessera";
+import { PulsantePremio } from "./pulsante-premio";
+import { AnnullaVoce } from "./annulla-voce";
 import { NuovaTessera } from "./nuova-tessera";
 
 const litri = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 2 });
@@ -73,10 +75,8 @@ async function Contenuto({ params }: { params: Promise<{ targa: string }> }) {
         </div>
       </section>
 
-      {tessera.dirittoBonus && (
-        <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-900">
-          Il cliente ha raggiunto i {SOGLIA_LITRI} litri: ha diritto ai {BONUS_EURO} €. Dopo il premio il conteggio riparte da 0.
-        </p>
+      {tessera.attiva && (
+        <PulsantePremio key={`${tessera.id}-${tessera.bonusDati}`} tesseraId={tessera.id} litriDisponibili={tessera.litriDisponibili} />
       )}
       {saldo.anomalia && (
         <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">Attenzione: {saldo.anomalia}.</p>
@@ -109,10 +109,12 @@ async function Contenuto({ params }: { params: Promise<{ targa: string }> }) {
         ) : (
           <ul className="divide-y divide-zinc-200 rounded-xl border border-zinc-200 text-sm">
             {righe.map((r) => (
-              <li key={r.id} className={`flex items-center justify-between gap-3 px-4 py-2 ${r.annullato ? "text-zinc-400" : ""}`}>
+              <li key={r.id} className={`flex flex-wrap items-center justify-between gap-3 px-4 py-2 ${r.annullato ? "text-zinc-400" : ""}`}>
                 <span>
                   F{r.foglio} · riga {r.riga} · {data.format(new Date(`${r.data}T00:00:00Z`))}
+                  {r.origine === "foto" && <span className="ml-1 text-xs text-blue-700">📷</span>}
                   {r.annullato && <span className="block text-xs">Annullata: {r.motivoAnnullamento}</span>}
+                  {!r.annullato && utente.ruolo === "titolare" && <AnnullaVoce tipo="riga" id={r.id} />}
                 </span>
                 <span className="text-right">
                   <span className={`font-medium ${r.annullato ? "line-through" : ""}`}>{litri.format(r.litri)} L</span>
@@ -128,12 +130,19 @@ async function Contenuto({ params }: { params: Promise<{ targa: string }> }) {
 
       {bonus.length > 0 && (
         <section className="flex flex-col gap-2">
-          <h2 className="text-lg font-medium">Bonus registrati</h2>
+          <h2 className="text-lg font-medium">Premi registrati</h2>
           <ul className="divide-y divide-zinc-200 rounded-xl border border-zinc-200 text-sm">
             {bonus.map((b) => (
-              <li key={b.id} className={`flex justify-between px-4 py-2 ${b.annullato ? "text-zinc-400 line-through" : ""}`}>
-                <span>{dataOra.format(new Date(b.datoIl))}</span>
-                <span>{litri.format(b.litriAlMomento)} L azzerati</span>
+              <li key={b.id} className={`flex flex-wrap justify-between gap-2 px-4 py-2 ${b.annullato ? "text-zinc-400" : ""}`}>
+                <span className={b.annullato ? "line-through" : ""}>
+                  {dataOra.format(new Date(b.datoIl))} · {b.datoDa === utente.id ? "tu" : "collega"}
+                </span>
+                <span className={b.litriAlMomento < SOGLIA_LITRI && !b.annullato ? "text-amber-700" : ""}>
+                  {litri.format(b.litriAlMomento)} L azzerati
+                  {b.litriAlMomento < SOGLIA_LITRI && !b.annullato && " (sotto soglia)"}
+                </span>
+                {b.annullato && <span className="w-full text-xs">Annullato</span>}
+                {!b.annullato && utente.ruolo === "titolare" && <AnnullaVoce tipo="premio" id={b.id} />}
               </li>
             ))}
           </ul>

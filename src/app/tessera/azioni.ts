@@ -10,6 +10,7 @@ import { registraAttivita } from "@/lib/server/registro";
 import { righeTessera } from "@/lib/server/tessere";
 import { interpretaLettura, tipoImmagine, type EsitoLettura } from "@/lib/dominio/lettura";
 import { prossimaRiga } from "@/lib/dominio/inserimento";
+import { motivoValido } from "@/lib/dominio/premio";
 import { oggiItalia } from "@/lib/dominio/rifornimento";
 import {
   DIMENSIONE_MASSIMA_FOTO,
@@ -165,4 +166,62 @@ export async function leggiFoto(form: FormData): Promise<EsitoLettura> {
     await registraAttivita("lettura_foto", { tessera_id: tesseraId, esito: tipoErrore });
     return { ok: false, errore: MESSAGGI_ERRORE[tipoErrore] };
   }
+}
+
+export type StatoPremio = { errore: string | null; registrato: number | null };
+
+/** Il dipendente ha dato i 5 €: registra il premio e azzera il conteggio. */
+export async function registraPremio(_prec: StatoPremio, form: FormData): Promise<StatoPremio> {
+  await richiediUtente();
+  const tesseraId = Number(form.get("tesseraId"));
+  if (!Number.isInteger(tesseraId) || tesseraId <= 0) return { errore: "Tessera non valida", registrato: null };
+
+  const supabase = await creaClientServer();
+  // Sotto soglia serve la conferma esplicita: la ricontrolliamo qui, non ci si fida del pulsante.
+  const { data: riepilogo } = await supabase
+    .from("riepilogo_tessere")
+    .select("litri_disponibili, diritto_bonus")
+    .eq("id", tesseraId)
+    .maybeSingle();
+  if (!riepilogo) return { errore: "Tessera non trovata", registrato: null };
+  if (!riepilogo.diritto_bonus && form.get("conferma") !== "si") {
+    return { errore: "Il cliente non ha ancora 500 litri: spunta la conferma per dare comunque il premio.", registrato: null };
+  }
+
+  const { data, error } = await supabase.rpc("registra_premio", { p_tessera_id: tesseraId });
+  if (error) {
+    console.error(`[premio] non registrato: ${error.code} ${error.message}`);
+    if (error.code === "22023") return { errore: error.message, registrato: null };
+    if (error.code === "PGRST202") {
+      return { errore: "Il database non è aggiornato (manca una migrazione): npm run controlla-database.", registrato: null };
+    }
+    return { errore: `Premio non registrato (codice ${error.code ?? "?"}). Riprova.`, registrato: null };
+  }
+  refresh();
+  return { errore: null, registrato: Number(data) };
+}
+
+/** Solo il titolare: annulla una riga o un premio, con motivo. */
+export async function annullaVoce(_prec: StatoSemplice, form: FormData): Promise<StatoSemplice> {
+  const utente = await richiediUtente();
+  if (utente.ruolo !== "titolare") return { errore: "Solo il titolare può annullare" };
+
+  const tipo = form.get("tipo");
+  const id = Number(form.get("id"));
+  const motivo = motivoValido(form.get("motivo"));
+  if (tipo !== "riga" && tipo !== "premio") return { errore: "Richiesta non valida" };
+  if (!Number.isInteger(id) || id <= 0) return { errore: "Richiesta non valida" };
+  if (!motivo) return { errore: "Scrivi il motivo (almeno 3 caratteri)" };
+
+  const supabase = await creaClientServer();
+  const { error } = await supabase.rpc(tipo === "riga" ? "annulla_rifornimento" : "annulla_bonus", {
+    p_id: id,
+    p_motivo: motivo,
+  });
+  if (error) {
+    console.error(`[annulla] ${tipo} ${id}: ${error.code} ${error.message}`);
+    return { errore: error.code === "42501" ? error.message : `Annullamento non riuscito (codice ${error.code ?? "?"})` };
+  }
+  refresh();
+  return { errore: null };
 }
