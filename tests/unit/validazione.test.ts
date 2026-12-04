@@ -49,3 +49,22 @@ describe("nuovo utente", () => {
     expect(schemaNuovoUtente.safeParse({ email: "a@b.it", nome: "  ", ruolo: "titolare" }).success).toBe(false);
   });
 });
+
+describe("cambio password", () => {
+  const ok = { attuale: "vecchia-password", nuova: "nuova-password-1", ripeti: "nuova-password-1" };
+  it("accetta una password nuova valida", async () => {
+    const { schemaCambioPassword } = await import("@/lib/validazione");
+    expect(schemaCambioPassword.safeParse(ok).success).toBe(true);
+  });
+  it("rifiuta password corte, troppo semplici, diverse tra loro o uguali alla vecchia", async () => {
+    const { schemaCambioPassword } = await import("@/lib/validazione");
+    const msg = (d: object) => {
+      const r = schemaCambioPassword.safeParse({ ...ok, ...d });
+      return r.success ? null : r.error.issues[0].message;
+    };
+    expect(msg({ nuova: "corta", ripeti: "corta" })).toMatch(/10 caratteri/);
+    expect(msg({ nuova: "aaaaaaaaaaaa", ripeti: "aaaaaaaaaaaa" })).toMatch(/semplice/);
+    expect(msg({ ripeti: "altra-password-2" })).toMatch(/non coincidono/);
+    expect(msg({ attuale: "nuova-password-1" })).toMatch(/diversa/);
+  });
+});
