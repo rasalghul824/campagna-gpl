@@ -1,0 +1,29 @@
+#!/bin/sh
+# Blocca un commit che contiene chiavi vere o file .env con segreti.
+# Attivazione (una volta, dalla cartella del progetto): git config core.hooksPath .githooks
+
+errore=0
+
+# 1. Nessun file .env* tranne il modello .env.example
+for f in $(git diff --cached --name-only --diff-filter=ACMR); do
+  case "$f" in
+    .env.example) ;;
+    .env*|*/.env*) echo "✗ $f contiene chiavi: non va su GitHub"; errore=1 ;;
+  esac
+done
+
+# 2. Nessuna chiave vera nelle righe aggiunte (i valori finti della CI contengono FINTA)
+trovate=$(git diff --cached -U0 --diff-filter=ACMR \
+  | grep '^+' | grep -v '^+++' | grep -v 'FINTA' \
+  | grep -E 'AIza[0-9A-Za-z_-]{30,}|AQ\.[0-9A-Za-z_.-]{40,}|sb_secret_[0-9A-Za-z_-]{20,}')
+if [ -n "$trovate" ]; then
+  echo "✗ Nel commit c'è quella che sembra una chiave vera (Gemini o Supabase)."
+  echo "  Le chiavi vanno solo in .env.local. Togli la chiave e riprova."
+  errore=1
+fi
+
+if [ $errore -ne 0 ]; then
+  echo "Commit bloccato per proteggere le chiavi."
+  exit 1
+fi
+exit 0

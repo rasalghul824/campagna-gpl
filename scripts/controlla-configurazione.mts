@@ -42,7 +42,8 @@ const controlli: Controllo[] = [
   { nome: "NEXT_PUBLIC_SUPABASE_URL", obbligatoria: true, formato: /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/, esempio: "https://xxxx.supabase.co" },
   { nome: "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", obbligatoria: true, formato: /^sb_publishable_\S{10,}$/, esempio: "sb_publishable_…" },
   { nome: "SUPABASE_SECRET_KEY", obbligatoria: false, formato: /^sb_secret_\S{10,}$/, esempio: "sb_secret_…" },
-  { nome: "GEMINI_API_KEY", obbligatoria: false, formato: /^AIza[0-9A-Za-z_-]{30,}$/, esempio: "AIza…" },
+  // Google usa due formati: il classico "AIza…" e il più recente "AQ.…".
+  { nome: "GEMINI_API_KEY", obbligatoria: false, formato: /^(AIza[0-9A-Za-z_-]{30,}|AQ\.[0-9A-Za-z_.-]{20,})$/, esempio: "AIza… oppure AQ.…" },
 ];
 
 for (const c of controlli) {

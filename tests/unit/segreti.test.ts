@@ -62,3 +62,29 @@ describe("chiavi segrete", () => {
     expect(gitignore).toMatch(/^\.env\*?$/m);
   });
 });
+
+describe("nessuna chiave vera nel repository", () => {
+  const CHIAVE_VERA = /AIza[0-9A-Za-z_-]{30,}|AQ\.[0-9A-Za-z_.-]{40,}|sb_secret_(?!FINTA)[0-9A-Za-z_-]{20,}/;
+
+  it(".env.example contiene solo valori di esempio", () => {
+    const righe = readFileSync(join(RADICE, ".env.example"), "utf8")
+      .split("\n")
+      .filter((r) => /^[A-Z_]+=/.test(r));
+    for (const r of righe) {
+      const valore = r.slice(r.indexOf("=") + 1).trim();
+      expect(valore === "" || /x{4}/.test(valore), r.split("=")[0]).toBe(true);
+    }
+  });
+
+  it("nessun file del progetto contiene una chiave vera", () => {
+    const daControllare = [
+      ...file,
+      ...[".env.example", "README.md", ".github/workflows/ci.yml"].map((n) => ({
+        nome: n,
+        testo: readFileSync(join(RADICE, n), "utf8"),
+      })),
+    ];
+    const sospetti = daControllare.filter((f) => CHIAVE_VERA.test(f.testo)).map((f) => f.nome);
+    expect(sospetti).toEqual([]);
+  });
+});

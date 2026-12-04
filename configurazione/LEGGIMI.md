@@ -26,12 +26,15 @@ copy .env.example .env.local
 
 > Esplora file di Windows a volte aggiunge `.txt` senza dirlo (`.env.local.txt`): per questo meglio VS Code.
 
+> ⚠️ **Non scrivere le chiavi in `.env.example`.** È il modello pubblico: finisce su GitHub.
+> Le chiavi vanno solo in `.env.local`.
+
 ## 2. Inserisci le chiavi
 
 Apri `.env.local` e scrivi ogni chiave **dopo l'uguale, senza spazi e senza virgolette**:
 
 ```
-GEMINI_API_KEY=AIzaSy...la-tua-chiave...
+GEMINI_API_KEY=AQ.Ab8...la-tua-chiave...   (oppure AIzaSy..., dipende dall'account)
 ```
 
 | Riga | Dove la trovi | Va anche su Vercel? |
@@ -48,6 +51,14 @@ npm install                          # solo la prima volta
 npm run controlla-config             # controlla il file senza mostrare le chiavi
 npm run controlla-config -- --prova-gemini   # prova anche che la chiave Gemini funzioni
 ```
+
+## Protezione dei commit (una volta sola)
+
+```bash
+git config core.hooksPath .githooks
+```
+
+Da quel momento un commit che contiene `.env.local` o una chiave vera viene bloccato prima di partire.
 
 ## Regole
 
