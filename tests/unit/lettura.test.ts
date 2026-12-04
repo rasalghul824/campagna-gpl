@@ -137,6 +137,32 @@ describe("scheda reale (targa su ogni riga, righe non numerate)", () => {
   });
 });
 
+describe("righe vuote in mezzo alla scheda", () => {
+  it("Gemini restituisce tutte le 15 righe: si tengono solo le compilate, con la posizione giusta", () => {
+    const tutte = Array.from({ length: 15 }, (_, i) => ({ riga: i + 1, vuota: true, targa: null, data: null, litri: null, timbro: false, incerta: false }));
+    tutte[0] = { ...riga(1), vuota: false, targa: "AB123CD" } as never;
+    tutte[1] = { ...riga(2), vuota: false, targa: "AB123CD" } as never;
+    // riga 3 lasciata vuota
+    tutte[3] = { ...riga(4, { data: "2026-12-03" }), vuota: false, targa: "AB123CD" } as never;
+    const e = interpretaLettura({ targa: "AB123CD", foglio: 1, righe: tutte }, contesto());
+    if (!e.ok) throw new Error("atteso ok");
+    expect(e.righeNuove.map((r) => r.riga)).toEqual(["1", "2", "4"]);
+  });
+
+  it("una riga non vuota ma illeggibile resta, da compilare a mano", () => {
+    const e = interpretaLettura(
+      { targa: "AB123CD", foglio: 1, righe: [{ riga: 1, vuota: false, targa: null, data: null, litri: null, timbro: false, incerta: true }] },
+      contesto(),
+    );
+    expect(e).toMatchObject({ ok: true, righeNuove: [{ riga: "1", litri: "", data: "" }] });
+  });
+
+  it("le istruzioni chiedono tutte le 15 righe, comprese le vuote", async () => {
+    const { istruzioniGemini } = await import("@/lib/dominio/lettura");
+    expect(istruzioniGemini(OGGI)).toMatch(/ESATTAMENTE 15 voci/);
+  });
+});
+
 describe("tipoImmagine", () => {
   it("riconosce JPEG, PNG e WEBP dai primi byte", () => {
     expect(tipoImmagine(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]))).toBe("image/jpeg");
@@ -157,6 +183,7 @@ describe("chiamata a Gemini", () => {
     new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: testo }] } }] }), { status: 200 });
 
   beforeEach(() => {
+    process.env.GEMINI_PAUSA_RIPROVA_MS = "0";
     process.env.GEMINI_API_KEY = "AQ.chiave-di-prova-0000000000";
     delete process.env.GEMINI_MODEL;
   });
@@ -219,6 +246,33 @@ describe("chiamata a Gemini", () => {
     expect(await tipoErrore(leggiFotoConGemini(foto, OGGI, con(abort)))).toBe("tempo");
     expect(await tipoErrore(leggiFotoConGemini(foto, OGGI, con(rispostaOk("non è json"))))).toBe("risposta");
     expect(await tipoErrore(leggiFotoConGemini(foto, OGGI, con(new Response("{}", { status: 200 }))))).toBe("risposta");
+  });
+
+  it("un errore momentaneo (rete o 503) viene riprovato una volta", async () => {
+    let chiamate = 0;
+    const primaGiuBoPoiOk = (async () => {
+      chiamate++;
+      if (chiamate === 1) return new Response("", { status: 503 });
+      return rispostaOk('{"righe":[]}');
+    }) as unknown as typeof fetch;
+    expect(await leggiFotoConGemini(foto, OGGI, primaGiuBoPoiOk)).toEqual({ righe: [] });
+    expect(chiamate).toBe(2);
+
+    chiamate = 0;
+    const primaReteKo = (async () => {
+      chiamate++;
+      if (chiamate === 1) throw new TypeError("fetch failed");
+      return rispostaOk('{"righe":[]}');
+    }) as unknown as typeof fetch;
+    expect(await leggiFotoConGemini(foto, OGGI, primaReteKo)).toEqual({ righe: [] });
+
+    chiamate = 0;
+    const quota = (async () => {
+      chiamate++;
+      return new Response("", { status: 429 });
+    }) as unknown as typeof fetch;
+    expect(await tipoErrore(leggiFotoConGemini(foto, OGGI, quota))).toBe("quota");
+    expect(chiamate).toBe(1); // la quota esaurita non si riprova subito
   });
 
   it("senza chiave non chiama nessuno", async () => {

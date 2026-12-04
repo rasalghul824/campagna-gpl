@@ -193,3 +193,17 @@ collegato non può impossessarsi dell'account.
 
 **Disattivare dal pannello.** Il titolare disattiva o riattiva il personale con un pulsante; il database impedisce
 comunque al titolare di disattivare sé stesso, e la modifica finisce nel registro.
+
+## 4 dicembre 2026 · Prova su 30 schede generate
+
+Prima misura con `npm run valuta-lettura` su 30 schede compilate e fotografate al computer: le 22 lette sono
+state tutte con la targa giusta; 166 date e 167 litri giusti su 170 righe trovate. Due difetti, corretti:
+
+**Righe vuote in mezzo.** Sulle 2 schede con una riga lasciata vuota, Gemini numerava le righe successive come
+se la vuota non ci fosse (tutte spostate di una). Ora deve restituire tutte le 15 righe della tabella, comprese
+le vuote segnate "vuota": contarle diventa esplicito e l'app tiene solo le compilate. Resta valido il consiglio
+di stampare i numeri 1–15 sulla scheda.
+
+**Errori momentanei di Google.** 8 foto su 30 sono fallite per errori di rete o di servizio momentanei di Google.
+Ora l'app riprova da sola una volta (dopo 1,5 secondi) per errori di rete e 500/502/503/504; la quota esaurita
+non si riprova subito. Anche lo script di misura riprova questi errori.

@@ -12,3 +12,5 @@ export const RIGHE_PER_FOGLIO_MAX = 100;
  * ricevono un avviso. null finché la data non è decisa.
  */
 export const INIZIO_CAMPAGNA: string | null = null;
+/** Righe della tabella sulla scheda stampata. */
+export const RIGHE_SCHEDA = 15;

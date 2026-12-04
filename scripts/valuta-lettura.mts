@@ -23,7 +23,10 @@ import { normalizzaTarga } from "../src/lib/dominio/targa";
 import { tipoImmagine } from "../src/lib/dominio/lettura";
 
 type Attesa = { targa: string; difficolta?: string; righe: { riga: number; data: string; litri: string; timbro?: boolean }[] };
-type Letta = { targa?: string | null; righe?: { riga: number; data: string | null; litri: string | null; timbro?: boolean }[] };
+type Letta = {
+  targa?: string | null;
+  righe?: { riga: number; vuota?: boolean; data: string | null; litri: string | null; timbro?: boolean }[];
+};
 
 const PAUSA_MS = Number(process.env.PAUSA_MS ?? 6000);
 const attendi = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
@@ -33,7 +36,7 @@ async function leggiConRiprova(dati: Uint8Array, tipo: string) {
     try {
       return await leggiFotoConGemini({ dati, tipo }, oggiItalia());
     } catch (e) {
-      if (e instanceof LetturaNonRiuscita && (e.tipo === "quota" || e.tipo === "tempo") && tentativo < 4) {
+      if (e instanceof LetturaNonRiuscita && (e.tipo === "quota" || e.tipo === "tempo" || e.tipo === "rete") && tentativo < 4) {
         process.stdout.write(` (${e.tipo}, attendo ${20 * tentativo}s)`);
         await attendi(20_000 * tentativo);
         continue;
@@ -98,7 +101,8 @@ for (const nome of foto) {
   if (normalizzaTarga(letta.targa ?? "") === normalizzaTarga(attesa.targa)) conti.targheGiuste++;
   else problemi.push(`targa letta "${letta.targa}" invece di ${attesa.targa}`);
 
-  const lette = new Map((letta.righe ?? []).map((r) => [r.riga, r]));
+  // Come l'app: le righe segnate vuote non contano.
+  const lette = new Map((letta.righe ?? []).filter((r) => !r.vuota && (r.data || r.litri)).map((r) => [r.riga, r]));
   for (const a of attesa.righe) {
     conti.righeAttese++;
     const r = lette.get(a.riga);

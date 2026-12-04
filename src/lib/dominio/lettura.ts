@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { controllaTarga } from "./targa";
 import { leggiLitri, schemaRiga } from "./rifornimento";
+import { RIGHE_SCHEDA } from "./regole";
 import type { RigaEsistente } from "./inserimento";
 import { trovaDifferenze, type Differenza } from "./controlli";
 
@@ -23,13 +24,14 @@ export const SCHEMA_RISPOSTA_GEMINI = {
         type: "OBJECT",
         properties: {
           riga: { type: "INTEGER", description: "Posizione della riga nella tabella: 1 = prima riga in alto" },
+          vuota: { type: "BOOLEAN", description: "true se la riga non contiene nulla" },
           targa: { type: "STRING", nullable: true, description: "Targa scritta in questa riga" },
           data: { type: "STRING", nullable: true, description: "Data in formato AAAA-MM-GG" },
           litri: { type: "STRING", nullable: true, description: "Litri come scritti, es. 45,5" },
           timbro: { type: "BOOLEAN", description: "C'è un timbro o una firma dell'operatore sulla riga" },
           incerta: { type: "BOOLEAN", description: "true se qualcosa nella riga è poco leggibile" },
         },
-        required: ["riga", "targa", "data", "litri", "timbro", "incerta"],
+        required: ["riga", "vuota", "targa", "data", "litri", "timbro", "incerta"],
       },
     },
   },
@@ -41,8 +43,9 @@ export function istruzioniGemini(oggi: string): string {
     "Leggi una scheda raccolta rifornimenti GPL di un distributore, compilata a mano in stampatello.",
     "In alto, accanto a 'SCHEDA N°', è scritta la TARGA del veicolo: è il campo targa. Se lì manca o è illeggibile, usa la targa scritta nelle righe. 'INTESTATARIO / NOTE' va ignorato.",
     "Sotto c'è una tabella con le colonne DATA, TARGA, LITRI RIFORNIMENTO, FIRMA OPERATORE E TIMBRO.",
-    "Le righe non sono numerate: il numero di riga è la posizione nella tabella contando dall'alto, comprese le righe vuote (1 = prima riga sotto l'intestazione).",
-    "Trascrivi SOLO le righe compilate (con data, targa o litri). Ignora le righe vuote.",
+    `La tabella ha ${RIGHE_SCHEDA} righe e non sono numerate: il numero di riga è la posizione contando dall'alto (1 = prima riga sotto l'intestazione).`,
+    `Restituisci ESATTAMENTE ${RIGHE_SCHEDA} voci in righe, una per ogni riga della tabella in ordine dall'alto, con riga da 1 a ${RIGHE_SCHEDA}, anche quelle vuote.`,
+    "Per una riga vuota metti vuota = true e gli altri campi a null (timbro false, incerta false). Attenzione alle righe vuote tra due righe compilate: vanno contate.",
     "Ignora la riga finale 'TOTALE LITRI ACCUMULATI' e il riquadro 'Timbro finale / Convalida premio'.",
     `Oggi è ${oggi}. Converti le date in AAAA-MM-GG: se l'anno manca o ha due cifre, usa l'anno più recente che non renda la data futura.`,
     "Scrivi targhe e litri esattamente come appaiono (litri con la virgola se c'è). Non inventare e non correggere cifre.",
@@ -59,6 +62,7 @@ const schemaLetta = z.object({
     .array(
       z.object({
         riga: z.number().int().min(1).max(100),
+        vuota: z.boolean().catch(false).default(false),
         targa: z.string().nullable().catch(null).default(null),
         data: z.string().nullable().catch(null),
         litri: z.union([z.string(), z.number()]).nullable().catch(null),
@@ -125,7 +129,12 @@ export function interpretaLettura(
   const viste = new Set<number>();
   const righeNuove: RigaProposta[] = [];
 
-  for (const r of [...letta.righe].sort((a, b) => a.riga - b.riga)) {
+  // Gemini restituisce tutte le righe della tabella (anche vuote) per contarle bene: si tengono le compilate.
+  const compilate = letta.righe.filter(
+    (r) => !r.vuota && (r.data !== null || r.litri !== null || r.targa !== null || r.incerta),
+  );
+
+  for (const r of [...compilate].sort((a, b) => a.riga - b.riga)) {
     if (viste.has(r.riga)) continue; // riga letta due volte: si tiene la prima
     viste.add(r.riga);
     if (occupate.has(`${foglio}-${r.riga}`)) {
@@ -161,7 +170,7 @@ export function interpretaLettura(
     avvisi.push("Nessuna riga compilata trovata sulla foto.");
   }
 
-  const differenze = trovaDifferenze(letta.righe, contesto.esistenti, foglio);
+  const differenze = trovaDifferenze(compilate, contesto.esistenti, foglio);
 
   return { ok: true, targaLetta, targaCoincide, righeNuove, giaRegistrate, differenze, avvisi };
 }
