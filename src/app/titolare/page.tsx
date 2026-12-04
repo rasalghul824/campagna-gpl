@@ -16,6 +16,17 @@ export default function PaginaTitolare() {
   );
 }
 
+const ETICHETTE: Record<string, string> = {
+  accesso: "accesso",
+  uscita: "uscita",
+  crea_tessera: "nuova tessera",
+  aggiungi_righe: "righe aggiunte",
+  lettura_foto: "foto letta",
+  riga_diversa_su_foto: "⚠ riga registrata diversa sulla scheda",
+  annulla_rifornimento: "riga annullata",
+  annulla_bonus: "premio annullato",
+};
+
 const formatoData = new Intl.DateTimeFormat("it-IT", {
   dateStyle: "short",
   timeStyle: "short",
@@ -31,7 +42,7 @@ async function Pannello() {
     supabase.from("profili").select("id, nome, ruolo, attivo").order("nome"),
     supabase
       .from("registro_attivita")
-      .select("id, utente_id, azione, creato_il")
+      .select("id, utente_id, azione, dettagli, creato_il")
       .order("creato_il", { ascending: false })
       .limit(30),
   ]);
@@ -65,8 +76,9 @@ async function Pannello() {
           <ul className="divide-y divide-zinc-200 rounded-xl border border-zinc-200">
             {(eventi ?? []).map((e) => (
               <li key={e.id} className="flex justify-between gap-4 px-4 py-3 text-sm">
-                <span>
-                  {nomi.get(e.utente_id) ?? "?"} · {e.azione}
+                <span className={e.azione === "riga_diversa_su_foto" ? "font-medium text-red-700" : ""}>
+                  {nomi.get(e.utente_id) ?? "?"} · {ETICHETTE[e.azione] ?? e.azione}
+                  {typeof e.dettagli?.targa === "string" && ` · ${e.dettagli.targa}`}
                 </span>
                 <time className="text-zinc-600">{formatoData.format(new Date(e.creato_il))}</time>
               </li>

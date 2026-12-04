@@ -144,6 +144,14 @@ export async function leggiFoto(form: FormData): Promise<EsitoLettura> {
       righe_proposte: esito.ok ? esito.righeNuove.length : 0,
       targa_coincide: esito.ok ? esito.targaCoincide : null,
     });
+    if (esito.ok && esito.differenze.length > 0) {
+      // Possibile modifica a penna di righe già registrate: resta nel registro per il titolare.
+      await registraAttivita("riga_diversa_su_foto", {
+        tessera_id: tesseraId,
+        targa: tessera.targa,
+        differenze: esito.differenze.slice(0, 15),
+      });
+    }
     return esito;
   } catch (e) {
     const tipoErrore = e instanceof LetturaNonRiuscita ? e.tipo : "rete";

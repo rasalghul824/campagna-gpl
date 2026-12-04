@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import type { EsitoLettura, RigaProposta } from "@/lib/dominio/lettura";
+import type { RigaEsistente } from "@/lib/dominio/inserimento";
+import { descriviDifferenza } from "@/lib/dominio/controlli";
 import { comprimiFoto } from "@/lib/client/comprimi-foto";
 import { leggiFoto } from "../azioni";
 import { ModuloRighe } from "./modulo-righe";
@@ -12,10 +14,12 @@ export function InserimentoTessera({
   tesseraId,
   proposta,
   oggi,
+  esistenti,
 }: {
   tesseraId: number;
   proposta: { foglio: number; riga: number };
   oggi: string;
+  esistenti: RigaEsistente[];
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [inLettura, avviaLettura] = useTransition();
@@ -103,6 +107,20 @@ export function InserimentoTessera({
             // eslint-disable-next-line @next/next/no-img-element -- immagine locale, non ottimizzabile
             <img src={anteprima} alt="Foto della tessera" className="max-h-80 w-full rounded-lg object-contain" />
           )}
+          {lettura.dati.differenze.length > 0 && (
+            <div role="alert" className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-900">
+              <p className="font-medium">Righe già registrate che sulla scheda risultano diverse:</p>
+              <ul className="mt-1 list-disc pl-5">
+                {lettura.dati.differenze.map((d) => (
+                  <li key={`${d.foglio}-${d.riga}`}>{descriviDifferenza(d)}</li>
+                ))}
+              </ul>
+              <p className="mt-1">
+                Possibile correzione a penna dopo la registrazione. Le righe registrate non cambiano; la segnalazione è
+                stata salvata per il titolare.
+              </p>
+            </div>
+          )}
           {lettura.dati.avvisi.map((a) => (
             <p key={a} className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
               {a}
@@ -123,6 +141,7 @@ export function InserimentoTessera({
         tesseraId={tesseraId}
         proposta={proposta}
         oggi={oggi}
+        esistenti={esistenti}
         righeIniziali={righeLette}
         richiediConferma={
           lettura && !lettura.dati.targaCoincide

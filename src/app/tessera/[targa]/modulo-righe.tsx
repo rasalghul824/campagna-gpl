@@ -2,6 +2,9 @@
 
 import { useActionState, useState } from "react";
 import type { RigaProposta } from "@/lib/dominio/lettura";
+import type { RigaEsistente } from "@/lib/dominio/inserimento";
+import { controllaCoerenza } from "@/lib/dominio/controlli";
+import { INIZIO_CAMPAGNA } from "@/lib/dominio/regole";
 import { aggiungiRighe, type StatoRighe } from "../azioni";
 
 type RigaModulo = { foglio: string; riga: string; data: string; litri: string; avviso?: string | null };
@@ -13,6 +16,7 @@ export function ModuloRighe({
   tesseraId,
   proposta,
   oggi,
+  esistenti,
   righeIniziali,
   richiediConferma,
   onSalvate,
@@ -20,6 +24,7 @@ export function ModuloRighe({
   tesseraId: number;
   proposta: { foglio: number; riga: number };
   oggi: string;
+  esistenti: RigaEsistente[];
   /** Righe lette dalla foto, da controllare prima di salvare. */
   righeIniziali?: RigaProposta[];
   /** Se presente, va spuntata prima di poter salvare (es. targa diversa sulla foto). */
@@ -50,6 +55,9 @@ export function ModuloRighe({
   }, iniziale);
 
   const errorePer = (i: number) => stato.erroriRighe.find((e) => e.indice === i)?.messaggio;
+  // Controlli di coerenza ricalcolati a ogni modifica: avvisano, non bloccano.
+  const coerenza = controllaCoerenza(righe, esistenti, { inizioCampagna: INIZIO_CAMPAGNA });
+  const avvisiPer = (i: number) => [avvisoLettura(righe[i]), ...(coerenza.perRiga.get(i) ?? [])].filter(Boolean) as string[];
 
   function aggiorna(i: number, campo: keyof RigaModulo, valore: string) {
     // Una riga corretta a mano perde l'avviso della lettura.
@@ -75,7 +83,7 @@ export function ModuloRighe({
         <fieldset
           key={i}
           className={`grid grid-cols-[3.5rem_3.5rem_1fr_5.5rem_auto] items-end gap-2 rounded-lg border p-2 ${
-            errorePer(i) ? "border-red-400 bg-red-50" : r.avviso ? "border-amber-400 bg-amber-50" : "border-zinc-200"
+            errorePer(i) ? "border-red-400 bg-red-50" : avvisiPer(i).length ? "border-amber-400 bg-amber-50" : "border-zinc-200"
           }`}
         >
           <legend className="sr-only">Riga {i + 1}</legend>
@@ -127,7 +135,12 @@ export function ModuloRighe({
             ✕
           </button>
           {errorePer(i) && <p className="col-span-5 text-sm text-red-700">{errorePer(i)}</p>}
-          {!errorePer(i) && r.avviso && <p className="col-span-5 text-sm text-amber-800">{r.avviso}</p>}
+          {!errorePer(i) &&
+            avvisiPer(i).map((a) => (
+              <p key={a} className="col-span-5 text-sm text-amber-800">
+                {a}
+              </p>
+            ))}
         </fieldset>
       ))}
 
@@ -151,6 +164,12 @@ export function ModuloRighe({
         </p>
       )}
 
+      {coerenza.generali.map((a) => (
+        <p key={a} className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          {a}
+        </p>
+      ))}
+
       {richiediConferma && (
         <label className="flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
           <input type="checkbox" checked={confermato} onChange={(e) => setConfermato(e.target.checked)} className="mt-1" />
@@ -167,4 +186,8 @@ export function ModuloRighe({
       </button>
     </form>
   );
+}
+
+function avvisoLettura(r: RigaModulo): string | null {
+  return r.avviso ?? null;
 }

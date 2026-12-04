@@ -95,6 +95,7 @@ async function Contenuto({ params }: { params: Promise<{ targa: string }> }) {
             tesseraId={tessera.id}
             proposta={prossimaRiga(righe)}
             oggi={oggiItalia()}
+            esistenti={righe.map((r) => ({ foglio: r.foglio, riga: r.riga, data: r.data, litri: r.litri, annullato: r.annullato }))}
           />
         </section>
       ) : (
