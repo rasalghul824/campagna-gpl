@@ -225,3 +225,22 @@ dati e saldi identici e regole di nuovo attive; togliendo la riattivazione dei c
 **Netlify invece di Vercel.** Il piano gratuito di Vercel è riservato all'uso personale non commerciale; un'app
 usata dall'azienda per lavoro richiederebbe Vercel Pro. Il piano gratuito di Netlify consente l'uso commerciale e
 supporta Next.js con il suo adattatore ufficiale: configurazione in `netlify.toml`, guida in `docs/PUBBLICAZIONE.md`.
+
+## 5 dicembre 2026 · Velocità su Netlify
+
+Dai log di Netlify (ultime 24 ore): nessun errore, ma pagine lente in modo irregolare: a server già avviato
+0,2–0,3 s, al primo avvio 1–3 s (fino a 7 s). Due cause:
+
+**Server che si spegne.** Senza visite per qualche minuto la funzione di Netlify si spegne e la richiesta
+successiva paga l'avvio. Aggiunti `/salute` (risponde "ok", nessun dato, sempre calcolato al momento) e la
+funzione programmata `tieni-caldo` che lo chiama ogni 5 minuti nell'orario di lavoro.
+
+**Server e database in due continenti.** Sul piano gratuito le funzioni di Netlify girano in Ohio (la regione
+si cambia solo dal piano Pro), il database è a Francoforte: ogni lettura costa circa 0,1 s. Ridotte le attese
+in fila: l'utente corrente si legge una volta per richiesta (`cache` di React); nella pagina della tessera il
+riepilogo si legge insieme al controllo dell'utente; nel pannello del titolare tutte le letture partono insieme
+al controllo del ruolo. Il controllo dell'utente resta il primo a decidere: se non è valido si va al login
+qualunque cosa abbiano risposto le letture (che il database comunque filtra con le sue regole).
+
+**Opzione da decidere:** spostare Supabase in Ohio annullerebbe il ritardo tra server e database; si fa con
+backup e ripristino, ma i dati sarebbero conservati negli USA (informativa da aggiornare).

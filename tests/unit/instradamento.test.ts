@@ -77,3 +77,15 @@ describe("decidiAccesso (proxy)", () => {
     expect(destinazioneSicura("/esci")).toBe("/");
   });
 });
+
+describe("controllo di funzionamento /salute", () => {
+  it("è sempre raggiungibile, con o senza accesso, e non è una destinazione dopo il login", () => {
+    expect(decidiAccesso("/salute", "", false)).toEqual({ tipo: "prosegui" });
+    expect(decidiAccesso("/salute", "", true)).toEqual({ tipo: "prosegui" });
+    expect(destinazioneSicura("/salute")).toBe("/");
+  });
+
+  it("le altre pagine restano protette", () => {
+    expect(decidiAccesso("/salutex", "", false)).toMatchObject({ tipo: "redirect" });
+  });
+});

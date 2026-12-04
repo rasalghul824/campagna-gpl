@@ -215,3 +215,4 @@ export async function nomiPersonale(): Promise<Map<string, string>> {
   const { data } = await supabase.from("profili").select("id, nome");
   return new Map((data ?? []).map((p) => [p.id, p.nome]));
 }
+

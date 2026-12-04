@@ -31,13 +31,20 @@ export default function PaginaTessera({ params }: PageProps<"/tessera/[targa]">)
 }
 
 async function Contenuto({ params }: { params: Promise<{ targa: string }> }) {
-  const utente = await richiediUtente();
   const { targa: grezza } = await params;
   const esito = controllaTarga(decodeURIComponent(grezza));
   if (!esito.valida) notFound();
   if (esito.targa !== grezza) redirect(`/tessera/${esito.targa}`);
 
-  const tessera = await riepilogoPerTarga(esito.targa);
+  // Utente e dati della tessera letti tutti insieme (il database applica comunque le sue regole:
+  // senza un utente valido non restituisce nulla, e la pagina rimanda al login).
+  // Il riepilogo si legge mentre si controlla l'utente, invece che dopo: ogni attesa
+  // verso il database costa tempo. Il database applica comunque le sue regole.
+  const lettura = riepilogoPerTarga(esito.targa);
+  lettura.catch(() => {}); // l'eventuale errore si gestisce sotto, dopo il controllo dell'utente
+  // Prima il controllo dell'utente: se non è valido si va al login, qualunque cosa abbia risposto la lettura.
+  const utente = await richiediUtente();
+  const tessera = await lettura;
   if (!tessera) return <NuovaTessera targa={esito.targa} avviso={esito.avviso} />;
 
   const [righe, bonus] = await Promise.all([righeTessera(tessera.id), bonusTessera(tessera.id)]);

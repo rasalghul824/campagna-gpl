@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
 import { creaClientServer } from "@/lib/server/supabase";
 import { PERCORSO_USCITA, type Ruolo } from "@/lib/instradamento";
@@ -15,7 +16,7 @@ export type Utente = {
  * Il profilo si legge con la sessione dell'utente, quindi passa per le
  * regole del database: nessuno può leggere il profilo di un altro.
  */
-export async function utenteCorrente(): Promise<Utente | null> {
+export const utenteCorrente = cache(async function utenteCorrente(): Promise<Utente | null> {
   const supabase = await creaClientServer();
   const { data: auth } = await supabase.auth.getClaims();
   const id = auth?.claims?.sub;
@@ -29,7 +30,7 @@ export async function utenteCorrente(): Promise<Utente | null> {
 
   if (error || !profilo || !profilo.attivo) return null;
   return { id: profilo.id, nome: profilo.nome, ruolo: profilo.ruolo as Ruolo };
-}
+});
 
 /**
  * Per le pagine riservate. Senza utente valido si esce: se la sessione c'è

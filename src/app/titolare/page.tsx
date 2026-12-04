@@ -37,11 +37,11 @@ const formatoData = new Intl.DateTimeFormat("it-IT", { dateStyle: "short", timeS
 const numero = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 2 });
 
 async function Pannello() {
-  const titolare = await richiediTitolare();
   const supabase = await creaClientServer();
 
-  // Le regole del database permettono queste letture complete solo al titolare.
-  const [{ data: profili }, { data: eventi }, clienti, premi] = await Promise.all([
+  // Le regole del database permettono queste letture complete solo al titolare;
+  // si fanno insieme al controllo dell'utente per non aspettarle una dopo l'altra.
+  const letture = Promise.all([
     supabase.from("profili").select("id, nome, ruolo, attivo").order("nome"),
     supabase
       .from("registro_attivita")
@@ -51,6 +51,9 @@ async function Pannello() {
     elencoClienti(),
     elencoPremi(),
   ]);
+  letture.catch(() => {}); // gestito sotto, dopo il controllo del ruolo
+  const titolare = await richiediTitolare();
+  const [{ data: profili }, { data: eventi }, clienti, premi] = await letture;
 
   const nomi = new Map((profili ?? []).map((p) => [p.id, p.nome]));
   const s = statisticheCampagna(clienti, premi);

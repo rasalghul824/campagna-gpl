@@ -14,6 +14,9 @@ const PERCORSI_PUBBLICI = ["/login"] as const;
  */
 export const PERCORSO_USCITA = "/esci";
 
+/** Controllo di funzionamento: risponde solo "ok", senza dati. Usato per tenere l'app pronta. */
+export const PERCORSO_SALUTE = "/salute";
+
 export function percorsoPubblico(pathname: string): boolean {
   return PERCORSI_PUBBLICI.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
@@ -40,7 +43,7 @@ export function destinazioneSicura(valore: unknown): string {
   if (!valore.startsWith("/") || valore.startsWith("//") || valore.startsWith("/\\")) return "/";
   if (/[\u0000-\u001f]/.test(valore)) return "/";
   const percorso = valore.split("?")[0];
-  if (percorsoPubblico(percorso) || percorso === PERCORSO_USCITA) return "/";
+  if (percorsoPubblico(percorso) || percorso === PERCORSO_USCITA || percorso === PERCORSO_SALUTE) return "/";
   return valore.length > 200 ? "/" : valore;
 }
 
@@ -50,7 +53,7 @@ export function decidiAccesso(
   search: string,
   autenticato: boolean,
 ): { tipo: "prosegui" } | { tipo: "redirect"; verso: string } {
-  if (pathname === PERCORSO_USCITA) return { tipo: "prosegui" };
+  if (pathname === PERCORSO_USCITA || pathname === PERCORSO_SALUTE) return { tipo: "prosegui" };
   if (percorsoPubblico(pathname)) {
     return autenticato ? { tipo: "redirect", verso: "/" } : { tipo: "prosegui" };
   }

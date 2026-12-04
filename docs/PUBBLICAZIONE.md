@@ -34,8 +34,9 @@ Premi **Deploy**. La prima build richiede 2–4 minuti.
 
 - **Project configuration → Build & deploy → Continuous deployment → Deploy Previews: Off.** Le anteprime
   consumano crediti del piano gratuito e qui non servono.
-- **Project configuration → Build & deploy → Functions → Region:** se è selezionabile, scegli **Frankfurt
-  (eu-central-1)**, vicino a Supabase.
+- **Regione delle funzioni:** sul piano gratuito Netlify esegue il server negli Stati Uniti (Ohio) e non si può
+  cambiare (serve il piano Pro). Il database è a Francoforte: ogni lettura attraversa l'oceano (circa 0,1 s).
+  L'app è scritta per fare meno letture possibile in fila; vedi sotto "Velocità".
 - Se cambi una variabile d'ambiente: **Deploys → Trigger deploy → Deploy project**. Le variabili valgono solo dalla
   build successiva.
 
@@ -53,3 +54,13 @@ Premi **Deploy**. La prima build richiede 2–4 minuti.
 - **Supabase** mette in pausa i progetti gratuiti dopo circa una settimana senza accessi. Durante la campagna non
   succede; dopo, si riattiva dal pannello.
 - **Gemini** gratuito ha limiti al minuto e al giorno: se scattano, l'app lo dice e si inserisce a mano.
+
+## Velocità
+
+- **Primo accesso lento:** dopo qualche minuto senza visite Netlify spegne il server e la visita successiva aspetta
+  1–5 secondi. La funzione programmata `netlify/functions/tieni-caldo.mts` chiama `/salute` ogni 5 minuti dalle 6
+  alle 22 (ora italiana, ora solare) per tenerlo pronto. Puoi vederla in **Logs → Functions → tieni-caldo**.
+- **Controllo veloce:** `https://<tuo-sito>.netlify.app/salute` deve rispondere `ok`.
+- **Migliorare ancora:** spostare il database Supabase negli Stati Uniti (regione **East US – Ohio**), vicino al
+  server Netlify. Si fa creando un nuovo progetto Supabase e ripristinando il backup (`npm run backup`,
+  `npm run ripristina`). Va aggiornata l'informativa (dati conservati negli USA) e va deciso dal titolare.
