@@ -43,3 +43,7 @@ next-env.d.ts
 
 # Foto di tessere vere per misurare la lettura: contengono targhe
 prove-tessere/
+
+# Risorse del generatore di schede (modello con dati aziendali, font)
+strumenti/genera-schede/modello.png
+strumenti/genera-schede/font/
