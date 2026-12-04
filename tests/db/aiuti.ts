@@ -16,9 +16,7 @@ export async function preparaDatabase(nome: string) {
   await admin.query(`create database ${nome}`);
   await admin.end();
 
-  const url = new URL(base);
-  url.pathname = `/${nome}`;
-  const db = new Client({ connectionString: url.toString() });
+  const db = new Client({ connectionString: urlDatabase(nome) });
   await db.connect();
 
   await db.query(readFileSync(join(RADICE, "tests/db/shim-supabase.sql"), "utf8"));
@@ -27,6 +25,13 @@ export async function preparaDatabase(nome: string) {
     await db.query(readFileSync(join(cartella, file), "utf8"));
   }
   return db;
+}
+
+/** Indirizzo del database di prova (per aprire una seconda connessione nei test di concorrenza). */
+export function urlDatabase(nome: string): string {
+  const url = new URL(process.env.DATABASE_URL ?? "postgres://postgres@localhost:5432/postgres");
+  url.pathname = `/${nome}`;
+  return url.toString();
 }
 
 export async function creaUtente(

@@ -353,6 +353,8 @@ describe("il calcolo del database e quello dell'app coincidono", () => {
       const nBonus = Math.floor(caso() * 4);
       const bonus: { litriAlMomento: number; annullato: boolean }[] = [];
       for (let b = 0; b < nBonus; b++) {
+        // Un premio con 0 litri da azzerare è rifiutato (Fase 5): lo si registra solo se ci sono litri.
+        if (calcolaSaldo(righe, bonus).litriDisponibili <= 0) break;
         const r = await db.query<{ l: string }>(
           "insert into public.bonus (tessera_id, dato_da) values ($1, $2) returning litri_al_momento as l",
           [id, mario],
