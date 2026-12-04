@@ -42,7 +42,9 @@ async function Contenuto({ params }: { params: Promise<{ targa: string }> }) {
   // Il calcolo dell'app deve coincidere con quello del database: se no, lo segnaliamo.
   const saldo = calcolaSaldo(righe, bonus);
   const coincide =
-    saldo.litriTotali === tessera.litriTotali && saldo.litriDisponibili === tessera.litriDisponibili;
+    saldo.litriTotali === tessera.litriTotali &&
+    saldo.litriDisponibili === tessera.litriDisponibili &&
+    saldo.dirittoBonus === tessera.dirittoBonus;
 
   return (
     <>
@@ -55,28 +57,25 @@ async function Contenuto({ params }: { params: Promise<{ targa: string }> }) {
       </header>
 
       <section className="grid grid-cols-2 gap-3">
-        <div className="rounded-xl border border-zinc-200 p-4">
-          <p className="text-xs text-zinc-500">Litri utili per il prossimo bonus</p>
-          <p className="text-3xl font-semibold">{litri.format(Math.max(0, tessera.litriDisponibili))} L</p>
+        <div className={`rounded-xl border p-4 ${tessera.dirittoBonus ? "border-green-400 bg-green-50" : "border-zinc-200"}`}>
+          <p className="text-xs text-zinc-500">Litri raccolti {tessera.bonusDati > 0 ? "dall'ultimo premio" : ""}</p>
+          <p className="text-3xl font-semibold">{litri.format(tessera.litriDisponibili)} L</p>
           <p className="text-sm text-zinc-600">
-            {tessera.litriMancanti === 0
-              ? "Ha diritto a un bonus"
+            {tessera.dirittoBonus
+              ? `Ha diritto al premio di ${BONUS_EURO} €`
               : `Mancano ${litri.format(tessera.litriMancanti)} L a ${SOGLIA_LITRI}`}
           </p>
         </div>
         <div className="rounded-xl border border-zinc-200 p-4">
-          <p className="text-xs text-zinc-500">Bonus da {BONUS_EURO} €</p>
-          <p className="text-3xl font-semibold">
-            {tessera.bonusDati} / {tessera.bonusMaturati}
-          </p>
-          <p className="text-sm text-zinc-600">dati / maturati · {litri.format(tessera.litriTotali)} L in tutto</p>
+          <p className="text-xs text-zinc-500">Premi da {BONUS_EURO} € ricevuti</p>
+          <p className="text-3xl font-semibold">{tessera.bonusDati}</p>
+          <p className="text-sm text-zinc-600">{litri.format(tessera.litriTotali)} L in tutto</p>
         </div>
       </section>
 
-      {saldo.bonusSpettanti > 0 && (
+      {tessera.dirittoBonus && (
         <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-900">
-          Il cliente ha diritto a {saldo.bonusSpettanti === 1 ? "un bonus" : `${saldo.bonusSpettanti} bonus`} non ancora
-          dat{saldo.bonusSpettanti === 1 ? "o" : "i"}.
+          Il cliente ha raggiunto i {SOGLIA_LITRI} litri: ha diritto ai {BONUS_EURO} €. Dopo il premio il conteggio riparte da 0.
         </p>
       )}
       {saldo.anomalia && (
@@ -133,7 +132,7 @@ async function Contenuto({ params }: { params: Promise<{ targa: string }> }) {
             {bonus.map((b) => (
               <li key={b.id} className={`flex justify-between px-4 py-2 ${b.annullato ? "text-zinc-400 line-through" : ""}`}>
                 <span>{dataOra.format(new Date(b.datoIl))}</span>
-                <span>{litri.format(b.litriAlMomento)} L al momento</span>
+                <span>{litri.format(b.litriAlMomento)} L azzerati</span>
               </li>
             ))}
           </ul>

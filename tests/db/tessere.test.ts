@@ -37,10 +37,10 @@ async function riepilogo(tesseraId: number) {
   const r = rows[0];
   return {
     litriTotali: Number(r.litri_totali),
-    bonusMaturati: r.bonus_maturati,
     bonusDati: r.bonus_dati,
     litriDisponibili: Number(r.litri_disponibili),
     litriMancanti: Number(r.litri_mancanti),
+    dirittoBonus: r.diritto_bonus,
   };
 }
 
@@ -261,7 +261,7 @@ describe("annullamento", () => {
 });
 
 describe("bonus", () => {
-  it("i litri al momento li calcola il database; il dipendente non può falsificarli", async () => {
+  it("il premio azzera i litri raccolti (calcolati dal database, non falsificabili)", async () => {
     const id = await tessera("HH111HH", mario);
     await righeDa100(id, 6);
     await rifornimento(id, 7, 50);
@@ -273,13 +273,33 @@ describe("bonus", () => {
         [id],
       );
       expect(rows[0]).toEqual({ litri_al_momento: "650.00", dato_da: mario });
+      // Dopo il premio si riparte da zero: i 150 litri oltre i 500 non passano al giro dopo.
       expect(await riepilogo(id)).toEqual({
         litriTotali: 650,
-        bonusMaturati: 1,
         bonusDati: 1,
-        litriDisponibili: 150,
-        litriMancanti: 350,
+        litriDisponibili: 0,
+        litriMancanti: 500,
+        dirittoBonus: false,
       });
+      await db.query(
+        "insert into public.rifornimenti (tessera_id, riga, data, litri) values ($1, 8, current_date, 40)",
+        [id],
+      );
+      expect(await riepilogo(id)).toMatchObject({ litriTotali: 690, litriDisponibili: 40, litriMancanti: 460 });
+    });
+  });
+
+  it("annullare il premio restituisce i litri azzerati", async () => {
+    const id = await tessera("HJ111HJ", mario);
+    await righeDa100(id, 5);
+    const { rows } = await db.query<{ id: string }>(
+      "insert into public.bonus (tessera_id, dato_da) values ($1, $2) returning id",
+      [id, mario],
+    );
+    expect(await riepilogo(id)).toMatchObject({ litriDisponibili: 0, dirittoBonus: false });
+    await come(db, { tipo: "utente", id: titolare }, async () => {
+      await db.query("select public.annulla_bonus($1, 'dato per errore')", [rows[0].id]);
+      expect(await riepilogo(id)).toMatchObject({ bonusDati: 0, litriDisponibili: 500, dirittoBonus: true });
     });
   });
 
@@ -331,20 +351,40 @@ describe("il calcolo del database e quello dell'app coincidono", () => {
         righe.push({ litri, annullato });
       }
       const nBonus = Math.floor(caso() * 4);
-      const bonus: { annullato: boolean }[] = [];
+      const bonus: { litriAlMomento: number; annullato: boolean }[] = [];
       for (let b = 0; b < nBonus; b++) {
-        await db.query("insert into public.bonus (tessera_id, dato_da) values ($1, $2)", [id, mario]);
-        bonus.push({ annullato: false });
+        const r = await db.query<{ l: string }>(
+          "insert into public.bonus (tessera_id, dato_da) values ($1, $2) returning litri_al_momento as l",
+          [id, mario],
+        );
+        bonus.push({ litriAlMomento: Number(r.rows[0].l), annullato: caso() < 0.2 });
+        if (bonus[bonus.length - 1].annullato) {
+          await db.query(
+            "update public.bonus set annullato_il = now(), annullato_da = $1, motivo_annullamento = 'test' where id = (select max(id) from public.bonus where tessera_id = $2)",
+            [titolare, id],
+          );
+        }
+        // Tra un premio e l'altro, qualche riga in più.
+        const extra = Math.floor(caso() * 5);
+        for (let k = 0; k < extra; k++) {
+          const litri = Math.round((5 + caso() * 70) * 100) / 100;
+          const riga = 100 - b * 10 - k;
+          await db.query(
+            "insert into public.rifornimenti (tessera_id, riga, data, litri, inserito_da) values ($1, $2, current_date - 1, $3, $4)",
+            [id, riga, litri, mario],
+          );
+          righe.push({ litri, annullato: false });
+        }
       }
 
       const app = calcolaSaldo(righe, bonus);
       const database = await riepilogo(id);
       expect(database, `tessera ${n}`).toEqual({
         litriTotali: app.litriTotali,
-        bonusMaturati: app.bonusMaturati,
         bonusDati: app.bonusDati,
         litriDisponibili: app.litriDisponibili,
         litriMancanti: app.litriMancanti,
+        dirittoBonus: app.dirittoBonus,
       });
     }
   });

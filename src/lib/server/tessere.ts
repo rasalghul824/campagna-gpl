@@ -7,10 +7,10 @@ export type Riepilogo = {
   numero: number | null;
   attiva: boolean;
   litriTotali: number;
-  bonusMaturati: number;
   bonusDati: number;
   litriDisponibili: number;
   litriMancanti: number;
+  dirittoBonus: boolean;
 };
 
 export type Rifornimento = {
@@ -34,10 +34,10 @@ type RigaRiepilogo = {
   numero: number | null;
   attiva: boolean;
   litri_totali: string | number;
-  bonus_maturati: number;
   bonus_dati: number;
   litri_disponibili: string | number;
   litri_mancanti: string | number;
+  diritto_bonus: boolean;
 };
 
 function versoRiepilogo(r: RigaRiepilogo): Riepilogo {
@@ -47,10 +47,10 @@ function versoRiepilogo(r: RigaRiepilogo): Riepilogo {
     numero: r.numero,
     attiva: r.attiva,
     litriTotali: Number(r.litri_totali),
-    bonusMaturati: r.bonus_maturati,
     bonusDati: r.bonus_dati,
     litriDisponibili: Number(r.litri_disponibili),
     litriMancanti: Number(r.litri_mancanti),
+    dirittoBonus: r.diritto_bonus,
   };
 }
 
