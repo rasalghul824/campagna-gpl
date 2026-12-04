@@ -45,11 +45,24 @@ al cliente; una riga inserita in ritardo conta comunque.
 - [x] I litri al momento del bonus li calcola il database, il dipendente non può falsificarli
 - [x] Il calcolo dell'app e quello del database coincidono su 40 tessere casuali
 
-## Fase 2 · Inserimento a mano
+## Fase 2 · Inserimento a mano ✅
 
-**Costruire:** ricerca della targa, aggiunta righe, salvataggio. Funziona senza AI: è anche il piano B.
+**Costruito:** ricerca per targa dalla home (spazi e trattini non contano); pagina della tessera con litri
+utili, litri mancanti, bonus dati/maturati, elenco righe e bonus; creazione della tessera se non esiste
+(numero prestampato facoltativo); modulo per inserire più righe insieme, con foglio e riga proposti in automatico;
+funzione SQL `aggiungi_rifornimenti` che salva tutto o niente e scrive nel registro.
 
-**Test:** doppio tocco su Salva non duplica; riga già presente rifiutata; salvataggio tutto-o-niente.
+**Test che devono passare:**
+- [x] Più righe salvate insieme, a nome di chi le inserisce, con traccia nel registro
+- [x] Tutto o niente: una riga sbagliata blocca anche le altre
+- [x] Doppio tocco su Salva non duplica (pulsante disattivato durante il salvataggio + blocco nel database)
+- [x] Riga già presente rifiutata, anche in mezzo ad altre righe nuove
+- [x] Errori indicati sulla riga esatta del modulo (data futura, litri a zero, riga ripetuta, già registrata)
+- [x] Una riga annullata si può reinserire corretta
+- [x] Anonimi e account disattivati non inseriscono nulla; massimo 30 righe per volta
+- [x] La pagina segnala se il calcolo dell'app e quello del database non coincidono
+
+**Da provare con il vero Supabase:** ricerca, creazione tessera, inserimento e messaggi d'errore dal telefono.
 
 ## Fase 3 · Foto e lettura Gemini
 

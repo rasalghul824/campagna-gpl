@@ -14,7 +14,7 @@ Si passa alla fase successiva solo quando tutti i test della fase sono verdi.
 
 - [x] **Fase 0 · Fondamenta e sicurezza:** progetto, accesso con ruoli (titolare / dipendente), regole del database, registro attività non modificabile, controlli automatici
 - [x] **Fase 1 · Dati e calcolo litri:** tessere (una per targa), rifornimenti, bonus dati, annullamento solo dal titolare, calcolo dei litri uguale in app e database
-- [ ] **Fase 2 · Inserimento a mano:** ricerca targa e aggiunta righe (è anche il piano B)
+- [x] **Fase 2 · Inserimento a mano:** ricerca per targa, creazione tessera, inserimento di più righe tutto-o-niente (è anche il piano B)
 - [ ] **Fase 3 · Foto e lettura Gemini**
 - [ ] **Fase 4 · Controlli e conferma**
 - [ ] **Fase 5 · Registro bonus dati**
@@ -61,6 +61,7 @@ Supabase che servono (`tests/db/shim-supabase.sql`). Su GitHub girano da soli a 
 | `src/lib/dominio/` | Regole della campagna: targa, righe di rifornimento, calcolo del saldo |
 | `src/lib/server/` | Codice solo-server: client Supabase, utente corrente, registro attività |
 | `src/app/login/` | Pagina e azioni di accesso/uscita |
+| `src/app/tessera/` | Pagina della tessera: riepilogo, righe, bonus, inserimento a mano |
 | `src/app/titolare/` | Pannello del titolare (personale e ultime attività) |
 | `scripts/crea-utente.mts` | Creazione account (titolare o dipendente) |
 | `scripts/controlla-configurazione.mts` | Controlla `.env.local` senza mostrare le chiavi |

@@ -65,3 +65,24 @@ AB123CD dà solo un avviso, non un blocco.
 
 **Controprova dei test.** Indebolite di proposito quattro regole (riga unica, divieto di modifica, arrotondamento
 del calcolo, lettura delle tessere): 4 test diventati rossi, poi regole ripristinate.
+
+## 4 dicembre 2026 · Fase 2
+
+**Salvataggio tutto o niente in una funzione del database.** Le righe di un modulo si salvano con una sola
+chiamata a `aggiungi_rifornimenti`: è una transazione, quindi o entrano tutte o nessuna. La funzione gira con i
+permessi di chi la chiama, così valgono le stesse regole RLS e gli stessi controlli dell'inserimento singolo.
+
+**Due livelli di controllo sulle righe.** L'app controlla prima e indica la riga esatta da correggere (messaggi
+chiari per il dipendente); il database ricontrolla comunque tutto. Se i due non fossero d'accordo, vince il database.
+
+**Doppio tocco.** Il pulsante si disattiva durante il salvataggio; se una seconda richiesta arriva lo stesso, il
+vincolo "riga unica" la blocca per intero e il dipendente vede che nulla è stato salvato due volte.
+
+**Foglio e riga proposti.** Il modulo propone la riga dopo l'ultima registrata sul foglio più recente: il
+dipendente di solito deve scrivere solo i litri.
+
+**Nomi dei colleghi.** Un dipendente non può leggere i profili degli altri (regola della Fase 0), quindi
+nell'elenco vede "tu" o "collega". I nomi completi saranno nel pannello del titolare (Fase 6).
+
+**Controllo incrociato in pagina.** Ogni pagina della tessera ricalcola il saldo nell'app e lo confronta con
+quello del database: se non coincidono compare un avviso rosso.
