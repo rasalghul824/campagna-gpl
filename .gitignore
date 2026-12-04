@@ -50,3 +50,6 @@ strumenti/genera-schede/font/
 
 # Copie di sicurezza (contengono targhe ed email)
 backup/
+
+# Netlify (file locali)
+.netlify/

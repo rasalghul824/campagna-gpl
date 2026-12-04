@@ -142,7 +142,7 @@ cambio password per tutti (con verifica della password attuale).
 
 **Costruito:** `npm run backup` (tutte le tabelle + account, con impronte SHA-256) che si controlla da solo
 ricalcolando i saldi; `npm run ripristina` + `ripristino.sql` per ricostruire tutto su un progetto nuovo; app
-installabile sul telefono (icona e schermo intero); server a Francoforte; guide per Vercel e per il collaudo;
+installabile sul telefono (icona e schermo intero); pubblicazione su Netlify (`netlify.toml`); guide per Netlify e per il collaudo;
 bozza di informativa per i clienti.
 
 **Test che devono passare:**

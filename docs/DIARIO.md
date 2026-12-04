@@ -221,4 +221,7 @@ dati e saldi identici e regole di nuovo attive; togliendo la riattivazione dei c
 
 **App sul telefono.** Manifest e icona: i dipendenti la aggiungono alla schermata Home e la aprono come un'app.
 
-**Server in Europa.** `vercel.json` fissa le funzioni a Francoforte, vicino al database.
+
+**Netlify invece di Vercel.** Il piano gratuito di Vercel è riservato all'uso personale non commerciale; un'app
+usata dall'azienda per lavoro richiederebbe Vercel Pro. Il piano gratuito di Netlify consente l'uso commerciale e
+supporta Next.js con il suo adattatore ufficiale: configurazione in `netlify.toml`, guida in `docs/PUBBLICAZIONE.md`.

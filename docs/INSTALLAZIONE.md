@@ -1,6 +1,6 @@
 # Messa in funzione
 
-Da fare una volta sola. Servono un account Supabase e uno Vercel (entrambi gratuiti).
+Da fare una volta sola. Servono un account Supabase e uno Netlify (entrambi gratuiti).
 
 ## 1. Progetto Supabase
 
@@ -28,18 +28,15 @@ npm run dev                  # apri http://localhost:3000
 
 Lo script stampa una password provvisoria: consegnala di persona.
 
-## 3. Pubblicazione su Vercel
+## 3. Pubblicazione
 
-1. Su https://vercel.com importa il repository da GitHub.
-2. Variabili d'ambiente: **solo** `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
-   La chiave segreta **non** va su Vercel (servirà `GEMINI_API_KEY` dalla Fase 3).
-3. *Deploy*.
+Vedi [`PUBBLICAZIONE.md`](PUBBLICAZIONE.md) (Netlify, gratuito anche per uso commerciale).
 
 ## 4. Chiave Gemini (serve dalla Fase 3)
 
 1. Vai su https://aistudio.google.com/apikey con un account Google (serve avere almeno 18 anni).
 2. **Create API key** → scegli o crea un progetto → copia la chiave (`AIza…`).
-3. Mettila come `GEMINI_API_KEY` in `.env.local` e, dalla Fase 3, anche su Vercel.
+3. Mettila come `GEMINI_API_KEY` in `.env.local` e, dalla Fase 3, anche su Netlify.
 4. Non attivare la fatturazione se vuoi restare sul piano gratuito.
 
 **Attenzione privacy:** sul piano gratuito Google può usare i dati inviati per migliorare i suoi prodotti e

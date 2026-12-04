@@ -22,7 +22,7 @@ non viene conservata. I dati sono registrati in un archivio protetto accessibile
 
 **Chi tratta i dati per nostro conto (fornitori):**
 - Supabase (archivio dei dati, server nell'Unione Europea – Francoforte);
-- Vercel (servizio che ospita l'applicazione);
+- Netlify (servizio che ospita l'applicazione);
 - Google (lettura automatica della foto della scheda tramite il servizio Gemini). [Se si usa il piano gratuito
   di Gemini: Google può utilizzare i contenuti inviati per migliorare i propri servizi. Valutare con il consulente
   o passare al piano a pagamento, che non lo prevede.]

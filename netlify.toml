@@ -1,0 +1,9 @@
+# Pubblicazione su Netlify (piano gratuito, uso commerciale consentito).
+# Next.js viene riconosciuto da solo: Netlify aggiunge il suo adattatore ufficiale a ogni build.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NEXT_TELEMETRY_DISABLED = "1"

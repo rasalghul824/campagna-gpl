@@ -32,7 +32,7 @@ Obiettivo: verificare su clienti veri che l'app dia gli stessi numeri di un cont
 - [ ] Data di inizio campagna impostata (`INIZIO_CAMPAGNA` in `src/lib/dominio/regole.ts`)
 - [ ] Scheda definitiva stampata (consigliato: righe numerate 1–15, targa in alto in caselle)
 - [ ] Informativa privacy al banco e/o sulla scheda (bozza in `docs/INFORMATIVA.md`, da far verificare)
-- [ ] App online su Vercel, provata dal telefono, aggiunta alla schermata Home dei dipendenti
+- [ ] App online su Netlify, provata dal telefono, aggiunta alla schermata Home dei dipendenti
 - [ ] Account dei dipendenti creati, password provvisorie cambiate
 - [ ] Settimana in parallelo senza differenze
 - [ ] Primo backup fatto e prova di ripristino riuscita

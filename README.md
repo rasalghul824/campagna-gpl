@@ -6,7 +6,7 @@ Il bonus lo decide il dipendente: l'app serve a **controllare** e a **ritrovare 
 una targa (rifornimenti registrati e bonus già dati), per il dipendente e per il titolare.
 
 **Stack (tutto con piano gratuito):** Next.js 16 + TypeScript · Supabase (database PostgreSQL, accesso,
-regole RLS) · Tailwind CSS · Gemini Flash per leggere la foto della tessera (dalla Fase 3) · Vercel.
+regole RLS) · Tailwind CSS · Gemini Flash per leggere la foto della tessera · Netlify.
 
 ## Stato dei lavori
 
@@ -19,10 +19,10 @@ Si passa alla fase successiva solo quando tutti i test della fase sono verdi.
 - [x] **Fase 4 · Controlli e conferma:** avvisi su date all'indietro, righe doppie, righe saltate, righe già registrate modificate a penna (segnalate al titolare)
 - [x] **Fase 5 · Registro premi:** pulsante "Premio dato" che azzera il conteggio, conferma obbligatoria sotto i 500 L, doppio premio impossibile, annullamenti del titolare con motivo
 - [x] **Fase 6 · Ricerca e pannello:** ricerca con parte della targa, elenco clienti (anche "solo da premiare"), totali della campagna, export per Excel, disattivazione del personale, cambio password
-- [ ] **Fase 7 · Collaudo e lancio:** pronti backup con controllo, prova di ripristino (testata), app installabile sul telefono, guide per Vercel e collaudo, bozza di informativa. Restano le prove sul campo: vedi [`docs/COLLAUDO.md`](docs/COLLAUDO.md)
+- [ ] **Fase 7 · Collaudo e lancio:** pronti backup con controllo, prova di ripristino (testata), app installabile sul telefono, guide per Netlify e collaudo, bozza di informativa. Restano le prove sul campo: vedi [`docs/COLLAUDO.md`](docs/COLLAUDO.md)
 
 Dettagli e test di ogni fase: [`docs/ROADMAP.md`](docs/ROADMAP.md). Decisioni e motivazioni:
-[`docs/DIARIO.md`](docs/DIARIO.md). Messa in funzione: [`docs/INSTALLAZIONE.md`](docs/INSTALLAZIONE.md). Online: [`docs/PUBBLICAZIONE.md`](docs/PUBBLICAZIONE.md).
+[`docs/DIARIO.md`](docs/DIARIO.md). Messa in funzione: [`docs/INSTALLAZIONE.md`](docs/INSTALLAZIONE.md). Online (Netlify): [`docs/PUBBLICAZIONE.md`](docs/PUBBLICAZIONE.md).
 Collaudo e lancio: [`docs/COLLAUDO.md`](docs/COLLAUDO.md). Informativa (bozza): [`docs/INFORMATIVA.md`](docs/INFORMATIVA.md).
 
 ## Sicurezza: tre controlli in fila

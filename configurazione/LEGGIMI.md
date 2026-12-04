@@ -1,7 +1,7 @@
 # Dove mettere le chiavi
 
 Le chiavi (Gemini, Supabase) vanno in **un solo file**: `.env.local`, nella **cartella principale del
-progetto**, accanto a `package.json`. Non in questa cartella: Next.js e Vercel leggono le chiavi solo da lì.
+progetto**, accanto a `package.json`. Non in questa cartella: Next.js e Netlify leggono le chiavi solo da lì.
 
 ```
 campagna-gpl/
@@ -37,7 +37,7 @@ Apri `.env.local` e scrivi ogni chiave **dopo l'uguale, senza spazi e senza virg
 GEMINI_API_KEY=AQ.Ab8...la-tua-chiave...   (oppure AIzaSy..., dipende dall'account)
 ```
 
-| Riga | Dove la trovi | Va anche su Vercel? |
+| Riga | Dove la trovi | Va anche su Netlify? |
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase → pulsante **Connect** | Sì |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase → Project Settings → API Keys | Sì |
