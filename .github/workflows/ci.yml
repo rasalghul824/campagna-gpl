@@ -1,0 +1,56 @@
+name: Controlli
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  controlli:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+      NEXT_TELEMETRY_DISABLED: "1"
+      # Valori finti: servono solo a compilare e a verificare che le chiavi
+      # segrete non finiscano nel codice del browser.
+      NEXT_PUBLIC_SUPABASE_URL: https://progetto-finto.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_finta_per_ci_000000
+      SUPABASE_SECRET_KEY: sb_secret_FINTA_NON_DEVE_USCIRE_123
+      GEMINI_API_KEY: GEMINI_FINTA_NON_DEVE_USCIRE_456
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Tipi
+        run: npm run typecheck
+      - name: Test unitari
+        run: npm test
+      - name: Test regole del database
+        run: npm run test:db
+      - name: Compilazione
+        run: npm run build
+      - name: Nessuna chiave segreta nel browser
+        run: npm run verifica-bundle

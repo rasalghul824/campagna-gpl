@@ -1,0 +1,79 @@
+import { describe, expect, it } from "vitest";
+import { decidiAccesso, destinazioneSicura, percorsoPubblico, ruoloAmmesso } from "@/lib/instradamento";
+
+describe("percorsoPubblico", () => {
+  it("solo la pagina di accesso è pubblica", () => {
+    expect(percorsoPubblico("/login")).toBe(true);
+    expect(percorsoPubblico("/")).toBe(false);
+    expect(percorsoPubblico("/titolare")).toBe(false);
+    expect(percorsoPubblico("/loginx")).toBe(false);
+  });
+});
+
+describe("ruoloAmmesso", () => {
+  it("l'area titolare è solo per il titolare", () => {
+    expect(ruoloAmmesso("/titolare", "titolare")).toBe(true);
+    expect(ruoloAmmesso("/titolare", "dipendente")).toBe(false);
+    expect(ruoloAmmesso("/titolare/utenti", "dipendente")).toBe(false);
+  });
+
+  it("le altre pagine sono per tutto il personale, ma non per chi non ha ruolo", () => {
+    expect(ruoloAmmesso("/", "dipendente")).toBe(true);
+    expect(ruoloAmmesso("/", null)).toBe(false);
+    expect(ruoloAmmesso("/titolarex", "dipendente")).toBe(true);
+  });
+});
+
+describe("destinazioneSicura (dopo il login)", () => {
+  it("accetta percorsi interni", () => {
+    expect(destinazioneSicura("/titolare")).toBe("/titolare");
+    expect(destinazioneSicura("/cerca?targa=AB123CD")).toBe("/cerca?targa=AB123CD");
+  });
+
+  it("rifiuta indirizzi esterni o costruiti ad arte", () => {
+    for (const v of [
+      "https://sito-truffa.it",
+      "//sito-truffa.it",
+      "/\\sito-truffa.it",
+      "javascript:alert(1)",
+      "titolare",
+      "/\u0000x",
+      `/${"a".repeat(300)}`,
+      null,
+      undefined,
+      42,
+    ]) {
+      expect(destinazioneSicura(v), String(v)).toBe("/");
+    }
+  });
+
+  it("non rimanda alla pagina di accesso", () => {
+    expect(destinazioneSicura("/login")).toBe("/");
+    expect(destinazioneSicura("/login?da=/titolare")).toBe("/");
+  });
+});
+
+describe("decidiAccesso (proxy)", () => {
+  it("manda al login chi non ha fatto l'accesso, ricordando dove voleva andare", () => {
+    expect(decidiAccesso("/titolare", "", false)).toEqual({ tipo: "redirect", verso: "/login?da=%2Ftitolare" });
+    expect(decidiAccesso("/", "", false)).toEqual({ tipo: "redirect", verso: "/login" });
+  });
+
+  it("lascia passare chi ha fatto l'accesso", () => {
+    expect(decidiAccesso("/titolare", "", true)).toEqual({ tipo: "prosegui" });
+  });
+
+  it("chi ha già fatto l'accesso non rivede la pagina di login", () => {
+    expect(decidiAccesso("/login", "", true)).toEqual({ tipo: "redirect", verso: "/" });
+    expect(decidiAccesso("/login", "", false)).toEqual({ tipo: "prosegui" });
+  });
+
+  it("l'uscita forzata è sempre raggiungibile (account disattivato con sessione ancora aperta)", () => {
+    expect(decidiAccesso("/esci", "", true)).toEqual({ tipo: "prosegui" });
+    expect(decidiAccesso("/esci", "", false)).toEqual({ tipo: "prosegui" });
+  });
+
+  it("dopo il login non si viene rimandati all'uscita", () => {
+    expect(destinazioneSicura("/esci")).toBe("/");
+  });
+});
