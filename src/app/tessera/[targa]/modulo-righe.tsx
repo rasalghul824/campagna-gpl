@@ -1,9 +1,10 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import type { RigaProposta } from "@/lib/dominio/lettura";
 import { aggiungiRighe, type StatoRighe } from "../azioni";
 
-type RigaModulo = { foglio: string; riga: string; data: string; litri: string };
+type RigaModulo = { foglio: string; riga: string; data: string; litri: string; avviso?: string | null };
 
 const iniziale: StatoRighe = { errore: null, erroriRighe: [], salvate: 0 };
 const MAX = 30;
@@ -12,10 +13,18 @@ export function ModuloRighe({
   tesseraId,
   proposta,
   oggi,
+  righeIniziali,
+  richiediConferma,
+  onSalvate,
 }: {
   tesseraId: number;
   proposta: { foglio: number; riga: number };
   oggi: string;
+  /** Righe lette dalla foto, da controllare prima di salvare. */
+  righeIniziali?: RigaProposta[];
+  /** Se presente, va spuntata prima di poter salvare (es. targa diversa sulla foto). */
+  richiediConferma?: string;
+  onSalvate?: () => void;
 }) {
   const nuova = (foglio: number, riga: number): RigaModulo => ({
     foglio: String(foglio),
@@ -24,13 +33,18 @@ export function ModuloRighe({
     litri: "",
   });
 
-  const [righe, setRighe] = useState<RigaModulo[]>([nuova(proposta.foglio, proposta.riga)]);
+  const daFoto = Boolean(righeIniziali?.length);
+  const [righe, setRighe] = useState<RigaModulo[]>(
+    daFoto ? righeIniziali!.map((r) => ({ ...r })) : [nuova(proposta.foglio, proposta.riga)],
+  );
+  const [confermato, setConfermato] = useState(false);
   const [stato, azione, inCorso] = useActionState(async (prec: StatoRighe, form: FormData) => {
     const esito = await aggiungiRighe(prec, form);
     // Dopo un salvataggio riuscito il modulo riparte dalla riga successiva.
     if (esito.salvate > 0) {
       const ultima = righe[righe.length - 1];
       setRighe([nuova(Number(ultima.foglio), Number(ultima.riga) + 1)]);
+      onSalvate?.();
     }
     return esito;
   }, iniziale);
@@ -38,7 +52,8 @@ export function ModuloRighe({
   const errorePer = (i: number) => stato.erroriRighe.find((e) => e.indice === i)?.messaggio;
 
   function aggiorna(i: number, campo: keyof RigaModulo, valore: string) {
-    setRighe((attuali) => attuali.map((r, j) => (j === i ? { ...r, [campo]: valore } : r)));
+    // Una riga corretta a mano perde l'avviso della lettura.
+    setRighe((attuali) => attuali.map((r, j) => (j === i ? { ...r, [campo]: valore, avviso: null } : r)));
   }
 
   function aggiungi() {
@@ -49,6 +64,7 @@ export function ModuloRighe({
   return (
     <form action={azione} className="flex flex-col gap-3">
       <input type="hidden" name="tesseraId" value={tesseraId} />
+      <input type="hidden" name="origine" value={daFoto ? "foto" : "manuale"} />
       <input
         type="hidden"
         name="righe"
@@ -59,7 +75,7 @@ export function ModuloRighe({
         <fieldset
           key={i}
           className={`grid grid-cols-[3.5rem_3.5rem_1fr_5.5rem_auto] items-end gap-2 rounded-lg border p-2 ${
-            errorePer(i) ? "border-red-400 bg-red-50" : "border-zinc-200"
+            errorePer(i) ? "border-red-400 bg-red-50" : r.avviso ? "border-amber-400 bg-amber-50" : "border-zinc-200"
           }`}
         >
           <legend className="sr-only">Riga {i + 1}</legend>
@@ -111,6 +127,7 @@ export function ModuloRighe({
             ✕
           </button>
           {errorePer(i) && <p className="col-span-5 text-sm text-red-700">{errorePer(i)}</p>}
+          {!errorePer(i) && r.avviso && <p className="col-span-5 text-sm text-amber-800">{r.avviso}</p>}
         </fieldset>
       ))}
 
@@ -134,9 +151,16 @@ export function ModuloRighe({
         </p>
       )}
 
+      {richiediConferma && (
+        <label className="flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          <input type="checkbox" checked={confermato} onChange={(e) => setConfermato(e.target.checked)} className="mt-1" />
+          {richiediConferma}
+        </label>
+      )}
+
       <button
         type="submit"
-        disabled={inCorso}
+        disabled={inCorso || (Boolean(richiediConferma) && !confermato)}
         className="rounded-lg bg-zinc-900 px-4 py-3 font-medium text-white disabled:opacity-50"
       >
         {inCorso ? "Salvataggio…" : righe.length === 1 ? "Salva la riga" : `Salva ${righe.length} righe`}

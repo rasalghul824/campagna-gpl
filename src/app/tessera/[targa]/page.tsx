@@ -8,7 +8,7 @@ import { oggiItalia } from "@/lib/dominio/rifornimento";
 import { BONUS_EURO, SOGLIA_LITRI } from "@/lib/dominio/regole";
 import { richiediUtente } from "@/lib/server/utente";
 import { bonusTessera, riepilogoPerTarga, righeTessera } from "@/lib/server/tessere";
-import { ModuloRighe } from "./modulo-righe";
+import { InserimentoTessera } from "./inserimento-tessera";
 import { NuovaTessera } from "./nuova-tessera";
 
 const litri = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 2 });
@@ -91,7 +91,7 @@ async function Contenuto({ params }: { params: Promise<{ targa: string }> }) {
       {tessera.attiva ? (
         <section className="flex flex-col gap-3">
           <h2 className="text-lg font-medium">Aggiungi rifornimenti</h2>
-          <ModuloRighe
+          <InserimentoTessera
             key={tessera.id}
             tesseraId={tessera.id}
             proposta={prossimaRiga(righe)}

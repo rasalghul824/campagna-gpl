@@ -8,6 +8,15 @@ import { creaClientServer } from "@/lib/server/supabase";
 import { richiediUtente } from "@/lib/server/utente";
 import { registraAttivita } from "@/lib/server/registro";
 import { righeTessera } from "@/lib/server/tessere";
+import { interpretaLettura, tipoImmagine, type EsitoLettura } from "@/lib/dominio/lettura";
+import { prossimaRiga } from "@/lib/dominio/inserimento";
+import { oggiItalia } from "@/lib/dominio/rifornimento";
+import {
+  DIMENSIONE_MASSIMA_FOTO,
+  LetturaNonRiuscita,
+  MESSAGGI_ERRORE,
+  leggiFotoConGemini,
+} from "@/lib/server/gemini";
 
 export type StatoSemplice = { errore: string | null };
 
@@ -59,6 +68,7 @@ export async function aggiungiRighe(_prec: StatoRighe, form: FormData): Promise<
 
   const tesseraId = Number(form.get("tesseraId"));
   if (!Number.isInteger(tesseraId) || tesseraId <= 0) return { ...vuoto, errore: "Tessera non valida" };
+  const origine = form.get("origine") === "foto" ? "foto" : "manuale";
 
   let input: unknown;
   try {
@@ -77,7 +87,7 @@ export async function aggiungiRighe(_prec: StatoRighe, form: FormData): Promise<
   const { data, error } = await supabase.rpc("aggiungi_rifornimenti", {
     p_tessera_id: tesseraId,
     p_righe: esito.righe,
-    p_origine: "manuale",
+    p_origine: origine,
   });
 
   if (error) {
@@ -93,4 +103,52 @@ export async function aggiungiRighe(_prec: StatoRighe, form: FormData): Promise<
 
   refresh();
   return { ...vuoto, salvate: Number(data) };
+}
+
+/**
+ * Legge la foto della tessera con Gemini e propone le righe nuove.
+ * Non salva nulla: le righe vanno nel modulo, il dipendente le controlla e salva.
+ * La foto non viene conservata, né qui né su Supabase.
+ */
+export async function leggiFoto(form: FormData): Promise<EsitoLettura> {
+  await richiediUtente();
+
+  const tesseraId = Number(form.get("tesseraId"));
+  if (!Number.isInteger(tesseraId) || tesseraId <= 0) return { ok: false, errore: "Tessera non valida" };
+
+  const file = form.get("foto");
+  if (!(file instanceof File) || file.size === 0) return { ok: false, errore: "Nessuna foto ricevuta" };
+  if (file.size > DIMENSIONE_MASSIMA_FOTO) return { ok: false, errore: "Foto troppo grande. Riprova." };
+  const dati = new Uint8Array(await file.arrayBuffer());
+  const tipo = tipoImmagine(dati);
+  if (!tipo) return { ok: false, errore: "Il file non è una foto valida" };
+
+  const supabase = await creaClientServer();
+  const { data: tessera } = await supabase.from("tessere").select("targa").eq("id", tesseraId).maybeSingle();
+  if (!tessera) return { ok: false, errore: "Tessera non trovata" };
+
+  const esistenti = await righeTessera(tesseraId);
+  const oggi = oggiItalia();
+
+  try {
+    const grezza = await leggiFotoConGemini({ dati, tipo }, oggi);
+    const esito = interpretaLettura(grezza, {
+      targaAttesa: tessera.targa,
+      esistenti,
+      foglioPredefinito: prossimaRiga(esistenti).foglio,
+      oggi,
+    });
+    await registraAttivita("lettura_foto", {
+      tessera_id: tesseraId,
+      esito: esito.ok ? "ok" : "non_valida",
+      righe_proposte: esito.ok ? esito.righeNuove.length : 0,
+      targa_coincide: esito.ok ? esito.targaCoincide : null,
+    });
+    return esito;
+  } catch (e) {
+    const tipoErrore = e instanceof LetturaNonRiuscita ? e.tipo : "rete";
+    console.error(`[gemini] lettura non riuscita: ${tipoErrore} ${(e as Error).message}`);
+    await registraAttivita("lettura_foto", { tessera_id: tesseraId, esito: tipoErrore });
+    return { ok: false, errore: MESSAGGI_ERRORE[tipoErrore] };
+  }
 }
