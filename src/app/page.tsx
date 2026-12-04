@@ -35,11 +35,21 @@ async function Benvenuto() {
         </p>
       </section>
 
-      {utente.ruolo === "titolare" && (
-        <Link href="/titolare" className="text-sm font-medium underline">
-          Pannello del titolare
+      <nav className="flex flex-wrap gap-4 text-sm">
+        {utente.ruolo === "titolare" && (
+          <>
+            <Link href="/titolare" className="font-medium underline">
+              Pannello del titolare
+            </Link>
+            <Link href="/titolare/clienti?solo=premio" className="underline">
+              Clienti da premiare
+            </Link>
+          </>
+        )}
+        <Link href="/account" className="underline">
+          Cambia password
         </Link>
-      )}
+      </nav>
     </>
   );
 }

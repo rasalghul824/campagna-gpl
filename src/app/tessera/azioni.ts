@@ -7,7 +7,8 @@ import { validaLotto } from "@/lib/dominio/inserimento";
 import { creaClientServer } from "@/lib/server/supabase";
 import { richiediUtente } from "@/lib/server/utente";
 import { registraAttivita } from "@/lib/server/registro";
-import { righeTessera } from "@/lib/server/tessere";
+import { cercaTessere, righeTessera } from "@/lib/server/tessere";
+import { preparaRicerca } from "@/lib/dominio/ricerca";
 import { interpretaLettura, tipoImmagine, type EsitoLettura } from "@/lib/dominio/lettura";
 import { prossimaRiga } from "@/lib/dominio/inserimento";
 import { motivoValido } from "@/lib/dominio/premio";
@@ -27,12 +28,40 @@ export type StatoRighe = {
   salvate: number;
 };
 
-/** Ricerca: normalizza la targa e apre la sua pagina. */
-export async function cercaTarga(_prec: StatoSemplice, form: FormData): Promise<StatoSemplice> {
+export type StatoRicerca = {
+  errore: string | null;
+  testo: string;
+  risultati: { targa: string; litriDisponibili: number; dirittoBonus: boolean; attiva: boolean }[];
+};
+
+/**
+ * Ricerca per targa, anche parziale. Se la targa esiste esatta si apre subito;
+ * se non c'è nessuna tessera e il testo è una targa valida, si apre la pagina
+ * per crearla; altrimenti si mostrano le tessere che contengono il testo.
+ */
+export async function cercaTarga(_prec: StatoRicerca, form: FormData): Promise<StatoRicerca> {
   await richiediUtente();
-  const esito = controllaTarga(String(form.get("targa") ?? ""));
-  if (!esito.valida) return { errore: esito.errore };
-  redirect(`/tessera/${esito.targa}`);
+  const ricerca = preparaRicerca(String(form.get("targa") ?? ""));
+  const vuoto = { testo: "", risultati: [] };
+  if (ricerca.tipo === "vuota") return { ...vuoto, errore: "Scrivi la targa (o una parte)" };
+  if (ricerca.tipo === "troppo-corta") return { ...vuoto, errore: "Scrivi almeno 2 caratteri" };
+
+  const trovate = await cercaTessere(ricerca.testo);
+  if (trovate.some((t) => t.targa === ricerca.testo)) redirect(`/tessera/${ricerca.testo}`);
+  if (trovate.length === 0) {
+    if (ricerca.potrebbeEssereTarga) redirect(`/tessera/${ricerca.testo}`);
+    return { ...vuoto, testo: ricerca.testo, errore: `Nessuna tessera contiene «${ricerca.testo}»` };
+  }
+  return {
+    errore: null,
+    testo: ricerca.testo,
+    risultati: trovate.map((t) => ({
+      targa: t.targa,
+      litriDisponibili: t.litriDisponibili,
+      dirittoBonus: t.dirittoBonus,
+      attiva: t.attiva,
+    })),
+  };
 }
 
 export async function creaTessera(_prec: StatoSemplice, form: FormData): Promise<StatoSemplice> {
