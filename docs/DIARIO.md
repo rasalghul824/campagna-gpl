@@ -174,3 +174,22 @@ riga della tessera finché non è registrato; il secondo aspetta, trova 0 litri 
 **Sotto soglia: decide il dipendente, ma resta scritto.** Si può dare il premio prima dei 500 litri (casi
 particolari), solo spuntando una conferma; la conferma è ricontrollata sul server e il premio compare come
 "sotto soglia" nell'elenco e nel registro.
+
+## 4 dicembre 2026 · Fase 6
+
+**Ricerca che perdona.** Si può scrivere solo un pezzo di targa (es. "123"): se la targa esiste esatta si apre
+subito, altrimenti compare l'elenco. Il testo viene normalizzato come le targhe, quindi contiene solo lettere e
+cifre: non può alterare la ricerca nel database.
+
+**Export pensati per Excel in italiano.** Separatore ";" e virgola decimale (altrimenti Excel italiano mette tutto
+in una colonna), segno BOM per le lettere accentate, e le celle che iniziano con = + - @ vengono neutralizzate
+perché Excel non le esegua come formule.
+
+**Letture complete a blocchi.** Supabase restituisce al massimo 1000 righe per richiesta: elenco ed export
+leggono a blocchi, così con 6.000 rifornimenti al mese non si perde nulla.
+
+**Cambio password con verifica.** Per cambiare la password serve quella attuale: chi trova un telefono già
+collegato non può impossessarsi dell'account.
+
+**Disattivare dal pannello.** Il titolare disattiva o riattiva il personale con un pulsante; il database impedisce
+comunque al titolare di disattivare sé stesso, e la modifica finisce nel registro.

@@ -7,7 +7,7 @@ Da fare una volta sola. Servono un account Supabase e uno Vercel (entrambi gratu
 1. Su https://supabase.com crea un progetto (regione: **Europe – Frankfurt** o la più vicina).
 2. **SQL Editor** → esegui **in ordine**, uno alla volta, i file della cartella `supabase/migrations/`
    (incolla il contenuto → *Run*): `…0001_fondamenta.sql`, `…0002_tessere_rifornimenti.sql`, `…0003_inserimento_righe.sql`,
-   `…0004_soglia_500_litri.sql`, `…0005_azzeramento_dopo_bonus.sql`, `…0006_premio_sicuro.sql`.
+   `…0004_soglia_500_litri.sql`, `…0005_azzeramento_dopo_bonus.sql`, `…0006_premio_sicuro.sql`, `…0007_ricerca_e_pannello.sql`.
    `npm run controlla-database` dice quali risultano applicati.
    Ogni volta che arriva una migrazione nuova, si esegue solo quella nuova.
 3. **Authentication → Sign In / Providers → Email**: lascia attivo l'accesso con email e password.
@@ -49,5 +49,6 @@ pagamento (con i nostri volumi costa pochi centesimi o euro al mese) oppure scri
 ## 5. Gestione del personale
 
 - Nuovo dipendente: `npm run crea-utente -- …`
-- Dipendente che lascia: dal pannello Supabase → *Table Editor* → `profili` → `attivo = false`
-  (dalla Fase 6 lo farai dal pannello del titolare). Perde subito l'accesso, il suo nome resta nel registro.
+- Dipendente che lascia: **Pannello del titolare → Personale → Disattiva**. Perde subito l'accesso,
+  il suo nome resta nel registro. Si può riattivare con lo stesso pulsante.
+- Ognuno cambia la propria password da **Cambia password** nella home (consigliato al primo accesso).

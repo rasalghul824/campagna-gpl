@@ -119,13 +119,24 @@ secondo aspetta e viene rifiutato; il titolare può annullare righe e premi dall
 - [x] Anonimi, account disattivati, tessere disattivate: niente premio
 - [x] Annullamento solo del titolare, con motivo di almeno 3 caratteri; i litri tornano disponibili
 
-## Fase 6 · Ricerca e pannello
+## Fase 6 · Ricerca e pannello ✅
 
-**Costruire:** ricerca veloce per targa (anche parziale), scheda cliente, elenco clienti, export CSV,
-cambio password per gli utenti.
+**Costruito:** ricerca dalla home anche con una parte della targa (se la targa esiste esatta si apre subito,
+altrimenti elenco delle tessere che la contengono); pannello del titolare con totali della campagna (tessere,
+litri, premi ed euro, clienti da premiare, premi sotto soglia o annullati), link alla tessera nelle attività;
+elenco clienti ordinabile e filtro "solo da premiare"; export CSV per Excel di clienti, rifornimenti e premi
+(separatore ";", virgola decimale, accenti corretti, protezione dalle formule); disattiva/riattiva personale;
+cambio password per tutti (con verifica della password attuale).
 
-**Test:** una targa si trova in un paio di secondi dal telefono; totali uguali alla somma a mano su un campione;
-CSV apribile in Excel.
+**Test che devono passare:**
+- [x] Ricerca parziale normalizzata come le targhe; niente caratteri speciali nella ricerca
+- [x] Totali della campagna corretti (litri in centesimi, premi validi, sotto soglia, annullati)
+- [x] Chi ha diritto al premio è sempre in cima all'elenco
+- [x] CSV apribile in Excel italiano; formule neutralizzate; testi con ";" e a capo gestiti
+- [x] Ultimo rifornimento calcolato solo sulle righe valide; anonimi e disattivati non vedono l'elenco
+- [x] Export e pagine del titolare: per chi non è titolare l'indirizzo non esiste
+- [x] Password nuova: almeno 10 caratteri, non banale, ripetuta uguale, diversa dalla vecchia
+- [ ] Dal telefono una targa si trova in un paio di secondi (da provare con i dati veri)
 
 ## Fase 7 · Collaudo e lancio
 

@@ -75,6 +75,13 @@ console.log("\nControllo database\n");
   else ok("0006 registrazione dei premi");
 }
 
+// 0007 · ricerca e pannello
+{
+  const { error } = await db.from("riepilogo_tessere").select("ultimo_rifornimento, ultimo_premio").limit(1);
+  if (error) ko("Vista riepilogo senza date per l'elenco clienti", esegui("20261204000007_ricerca_e_pannello.sql"));
+  else ok("0007 ricerca e pannello");
+}
+
 // Account
 {
   const { data, error } = await db.from("profili").select("ruolo, attivo");

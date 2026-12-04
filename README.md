@@ -18,7 +18,7 @@ Si passa alla fase successiva solo quando tutti i test della fase sono verdi.
 - [x] **Fase 3 · Foto e lettura Gemini:** foto ridotta nel telefono, lettura a schema fisso, righe proposte nel modulo, foto mai salvata, ripiego automatico sull'inserimento a mano
 - [x] **Fase 4 · Controlli e conferma:** avvisi su date all'indietro, righe doppie, righe saltate, righe già registrate modificate a penna (segnalate al titolare)
 - [x] **Fase 5 · Registro premi:** pulsante "Premio dato" che azzera il conteggio, conferma obbligatoria sotto i 500 L, doppio premio impossibile, annullamenti del titolare con motivo
-- [ ] **Fase 6 · Ricerca e pannello**
+- [x] **Fase 6 · Ricerca e pannello:** ricerca con parte della targa, elenco clienti (anche "solo da premiare"), totali della campagna, export per Excel, disattivazione del personale, cambio password
 - [ ] **Fase 7 · Collaudo e lancio**
 
 Dettagli e test di ogni fase: [`docs/ROADMAP.md`](docs/ROADMAP.md). Decisioni e motivazioni:
@@ -66,6 +66,8 @@ Supabase che servono (`tests/db/shim-supabase.sql`). Su GitHub girano da soli a 
 | `src/lib/server/` | Codice solo-server: client Supabase, utente corrente, registro attività |
 | `src/app/login/` | Pagina e azioni di accesso/uscita |
 | `src/app/tessera/` | Pagina della tessera: riepilogo, righe, bonus, inserimento a mano |
+| `src/app/titolare/clienti`, `src/app/titolare/export` | Elenco clienti ed export CSV per Excel |
+| `src/app/account/` | Cambio password |
 | `src/app/titolare/` | Pannello del titolare (personale e ultime attività) |
 | `scripts/crea-utente.mts` | Creazione account (titolare o dipendente) |
 | `scripts/controlla-configurazione.mts` | Controlla `.env.local` senza mostrare le chiavi |
