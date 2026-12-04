@@ -9,7 +9,9 @@ Da fare una volta sola. Servono un account Supabase e uno Vercel (entrambi gratu
    (incolla il contenuto → *Run*): prima `…0001_fondamenta.sql`, poi `…0002_tessere_rifornimenti.sql`.
 3. **Authentication → Sign In / Providers → Email**: lascia attivo l'accesso con email e password.
 4. **Authentication → Sign In / Providers**: **disattiva "Allow new users to sign up"**. Gli account li crei solo tu.
-5. **Project Settings → API Keys**: copia URL, chiave *publishable* e chiave *secret*.
+5. **Project Settings → API Keys**: copia la chiave *publishable* (`sb_publishable_…`) e la chiave *secret*
+   (`sb_secret_…`, va "rivelata" con un clic). Se vedi solo `anon`/`service_role`, premi **Create new API keys**.
+6. L'URL del progetto lo trovi con il pulsante **Connect** in alto (è del tipo `https://xxxx.supabase.co`).
 
 ## 2. Configurazione locale
 
@@ -30,7 +32,18 @@ Lo script stampa una password provvisoria: consegnala di persona.
    La chiave segreta **non** va su Vercel (servirà `GEMINI_API_KEY` dalla Fase 3).
 3. *Deploy*.
 
-## 4. Gestione del personale
+## 4. Chiave Gemini (serve dalla Fase 3)
+
+1. Vai su https://aistudio.google.com/apikey con un account Google (serve avere almeno 18 anni).
+2. **Create API key** → scegli o crea un progetto → copia la chiave (`AIza…`).
+3. Mettila come `GEMINI_API_KEY` in `.env.local` e, dalla Fase 3, anche su Vercel.
+4. Non attivare la fatturazione se vuoi restare sul piano gratuito.
+
+**Attenzione privacy:** sul piano gratuito Google può usare i dati inviati per migliorare i suoi prodotti e
+le sue condizioni chiedono di non inviare dati personali. La targa è un dato personale: valuta il piano a
+pagamento (con i nostri volumi costa pochi centesimi o euro al mese) oppure scrivilo nell'informativa ai clienti.
+
+## 5. Gestione del personale
 
 - Nuovo dipendente: `npm run crea-utente -- …`
 - Dipendente che lascia: dal pannello Supabase → *Table Editor* → `profili` → `attivo = false`
