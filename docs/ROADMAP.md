@@ -30,11 +30,12 @@ la registrazione pubblica, creare gli account. Istruzioni in [`INSTALLAZIONE.md`
 solo dal titolare, scritto nel registro; vista `riepilogo_tessere`; calcolo del saldo in
 `src/lib/dominio/saldo.ts` e nella funzione SQL `calcola_riepilogo`.
 
-**Regola del saldo:** litri disponibili = litri validi − 500 × bonus dati. I litri oltre i 500 restano
-al cliente; una riga inserita in ritardo conta comunque.
+**Regola del saldo (aggiornata il 4/12):** a 500 litri il cliente riceve 5 € e il conteggio riparte da 0;
+i litri oltre i 500 non passano al giro dopo. Ogni premio registra i litri che azzera (calcolati dal database):
+litri raccolti = litri delle righe valide − litri azzerati dai premi validi. Annullare un premio restituisce i suoi litri.
 
 **Test che devono passare:**
-- [x] 499 L → nessun bonus; 500 L → uno; 1.050 L → due con 50 L di resto (soglia portata a 500 L il 4/12)
+- [x] 499 L → niente premio; 500 L → premio; dopo il premio si riparte da 0 (soglia 500 L e azzeramento dal 4/12)
 - [x] Litri a zero, negativi, oltre 150 o scritti in modo ambiguo rifiutati; virgola italiana accettata
 - [x] Nessun errore di arrotondamento sui decimali; ordine delle righe e ricalcolo non cambiano il risultato
 - [x] Targa normalizzata (AB 123 CD → AB123CD); una targa = una tessera; la targa non cambia mai

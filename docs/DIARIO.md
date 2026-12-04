@@ -130,3 +130,16 @@ diario che parlano di 600 litri descrivono la regola di allora.
 RIFORNIMENTO, FIRMA OPERATORE E TIMBRO, il numero in "SCHEDA N°" e righe non numerate. Le istruzioni a Gemini ora
 descrivono questa scheda: il numero di riga è la posizione contando dall'alto, la targa di ogni riga viene
 confrontata con quella della tessera (avviso se diversa), totale e timbro finale vengono ignorati.
+
+**Azzeramento dopo il premio.** Chiarimento del titolare: raggiunti i 500 litri il cliente riceve 5 € e riparte
+da 0; i litri in più non passano al giro dopo. Cambiato il calcolo (migrazione 0005 e `saldo.ts`): ogni premio
+registra i litri che azzera (`litri_al_momento`, calcolati dal database al momento del premio), e i litri raccolti
+sono la somma delle righe valide meno i litri azzerati dai premi validi. Così il calcolo resta indipendente
+dall'ordine di inserimento e annullare un premio restituisce esattamente i litri che aveva azzerato.
+Nota: una riga inserita dopo un premio conta per il giro nuovo, anche se ha una data precedente.
+
+**SCHEDA N° = targa.** Sulla scheda il numero della scheda è la targa stessa: Gemini legge la targa da lì (o dalle
+righe se manca) e il campo "numero tessera" non viene più chiesto nell'app.
+
+**Controprova.** Fatto contare al database anche i premi annullati: 2 test diventati rossi (incluso il confronto
+app/database su 40 tessere casuali), poi regola ripristinata.
