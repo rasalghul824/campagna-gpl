@@ -138,8 +138,18 @@ cambio password per tutti (con verifica della password attuale).
 - [x] Password nuova: almeno 10 caratteri, non banale, ripetuta uguale, diversa dalla vecchia
 - [ ] Dal telefono una targa si trova in un paio di secondi (da provare con i dati veri)
 
-## Fase 7 · Collaudo e lancio
+## Fase 7 · Collaudo e lancio (in corso)
 
-**Costruire:** una settimana in parallelo con un registro cartaceo; prova di ripristino da backup; lancio.
+**Costruito:** `npm run backup` (tutte le tabelle + account, con impronte SHA-256) che si controlla da solo
+ricalcolando i saldi; `npm run ripristina` + `ripristino.sql` per ricostruire tutto su un progetto nuovo; app
+installabile sul telefono (icona e schermo intero); server a Francoforte; guide per Vercel e per il collaudo;
+bozza di informativa per i clienti.
 
-**Test:** registro cartaceo e sistema coincidono per ogni targa; il ripristino funziona.
+**Test che devono passare:**
+- [x] Ripristino completo in un database nuovo: stessi dati, date, autori, annullamenti e saldi
+- [x] Dopo il ripristino le regole sono di nuovo attive e i numeri progressivi ripartono correttamente
+- [x] Il ripristino rifiuta un database che contiene già dati
+- [x] Il controllo del backup scopre saldi diversi e tessere mancanti
+- [ ] Settimana in parallelo con il registro di carta senza differenze (sul campo)
+- [ ] 5–10 schede vere lette con `npm run valuta-lettura`
+- [ ] Prova di ripristino su un secondo progetto Supabase

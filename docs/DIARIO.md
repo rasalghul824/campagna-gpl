@@ -207,3 +207,18 @@ di stampare i numeri 1–15 sulla scheda.
 **Errori momentanei di Google.** 8 foto su 30 sono fallite per errori di rete o di servizio momentanei di Google.
 Ora l'app riprova da sola una volta (dopo 1,5 secondi) per errori di rete e 500/502/503/504; la quota esaurita
 non si riprova subito. Anche lo script di misura riprova questi errori.
+
+## 4 dicembre 2026 · Fase 7
+
+**Backup che si controlla da solo.** Il piano gratuito di Supabase non offre copie scaricabili: `npm run backup`
+salva tutte le tabelle e gli account sul computer del titolare e subito dopo ricalcola dal backup il saldo di ogni
+tessera, confrontandolo con il database. Se non coincide, il backup è da rifare.
+
+**Ripristino provato davvero.** Lo script SQL di ripristino inserisce i dati come sono (date, autori,
+annullamenti): per farlo sospende i controlli automatici delle tabelle solo dentro la transazione e li riattiva
+alla fine. Un test automatico fa il giro completo (dati → backup → database nuovo → ripristino) e verifica
+dati e saldi identici e regole di nuovo attive; togliendo la riattivazione dei controlli il test diventa rosso.
+
+**App sul telefono.** Manifest e icona: i dipendenti la aggiungono alla schermata Home e la aprono come un'app.
+
+**Server in Europa.** `vercel.json` fissa le funzioni a Francoforte, vicino al database.

@@ -19,10 +19,11 @@ Si passa alla fase successiva solo quando tutti i test della fase sono verdi.
 - [x] **Fase 4 · Controlli e conferma:** avvisi su date all'indietro, righe doppie, righe saltate, righe già registrate modificate a penna (segnalate al titolare)
 - [x] **Fase 5 · Registro premi:** pulsante "Premio dato" che azzera il conteggio, conferma obbligatoria sotto i 500 L, doppio premio impossibile, annullamenti del titolare con motivo
 - [x] **Fase 6 · Ricerca e pannello:** ricerca con parte della targa, elenco clienti (anche "solo da premiare"), totali della campagna, export per Excel, disattivazione del personale, cambio password
-- [ ] **Fase 7 · Collaudo e lancio**
+- [ ] **Fase 7 · Collaudo e lancio:** pronti backup con controllo, prova di ripristino (testata), app installabile sul telefono, guide per Vercel e collaudo, bozza di informativa. Restano le prove sul campo: vedi [`docs/COLLAUDO.md`](docs/COLLAUDO.md)
 
 Dettagli e test di ogni fase: [`docs/ROADMAP.md`](docs/ROADMAP.md). Decisioni e motivazioni:
-[`docs/DIARIO.md`](docs/DIARIO.md). Messa in funzione: [`docs/INSTALLAZIONE.md`](docs/INSTALLAZIONE.md).
+[`docs/DIARIO.md`](docs/DIARIO.md). Messa in funzione: [`docs/INSTALLAZIONE.md`](docs/INSTALLAZIONE.md). Online: [`docs/PUBBLICAZIONE.md`](docs/PUBBLICAZIONE.md).
+Collaudo e lancio: [`docs/COLLAUDO.md`](docs/COLLAUDO.md). Informativa (bozza): [`docs/INFORMATIVA.md`](docs/INFORMATIVA.md).
 
 ## Sicurezza: tre controlli in fila
 
@@ -46,6 +47,8 @@ gli account, sul computer del titolare.
 | `npm run crea-utente -- --email … --nome "…" --ruolo dipendente` | Crea un account |
 | `npm run valuta-lettura` | Misura la precisione della lettura su foto vere in `prove-tessere/` |
 | `npm run controlla-database` | Controlla che su Supabase siano applicate tutte le migrazioni |
+| `npm run backup` | Copia di sicurezza di tutti i dati, controllata subito |
+| `npm run ripristina -- backup/<cartella>` | Prepara il ripristino su un progetto Supabase nuovo |
 | `npm run controlla-config` | Controlla le chiavi in `.env.local` (aggiungi `-- --prova-gemini` per provare Gemini) |
 
 I test del database creano un database temporaneo su un PostgreSQL 16 locale
