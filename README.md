@@ -13,7 +13,7 @@ regole RLS) · Tailwind CSS · Gemini Flash per leggere la foto della tessera (d
 Si passa alla fase successiva solo quando tutti i test della fase sono verdi.
 
 - [x] **Fase 0 · Fondamenta e sicurezza:** progetto, accesso con ruoli (titolare / dipendente), regole del database, registro attività non modificabile, controlli automatici
-- [ ] **Fase 1 · Dati e calcolo litri:** tessere, rifornimenti, bonus dati, calcolo dei litri
+- [x] **Fase 1 · Dati e calcolo litri:** tessere (una per targa), rifornimenti, bonus dati, annullamento solo dal titolare, calcolo dei litri uguale in app e database
 - [ ] **Fase 2 · Inserimento a mano:** ricerca targa e aggiunta righe (è anche il piano B)
 - [ ] **Fase 3 · Foto e lettura Gemini**
 - [ ] **Fase 4 · Controlli e conferma**
@@ -57,6 +57,7 @@ Supabase che servono (`tests/db/shim-supabase.sql`). Su GitHub girano da soli a 
 | `src/proxy.ts`, `src/lib/supabase-proxy.ts` | Rinnovo della sessione e redirect al login |
 | `src/lib/instradamento.ts` | Pagine pubbliche, aree per ruolo, redirect sicuri dopo il login |
 | `src/lib/env.ts`, `src/lib/server/env.ts` | Configurazione pubblica e segreta, validate |
+| `src/lib/dominio/` | Regole della campagna: targa, righe di rifornimento, calcolo del saldo |
 | `src/lib/server/` | Codice solo-server: client Supabase, utente corrente, registro attività |
 | `src/app/login/` | Pagina e azioni di accesso/uscita |
 | `src/app/titolare/` | Pannello del titolare (personale e ultime attività) |

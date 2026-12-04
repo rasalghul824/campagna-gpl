@@ -38,3 +38,30 @@ quei permessi. Per controllare che i test servano davvero, le regole sono state 
 **Nessuna chiave segreta nel browser.** Tre protezioni: i file con le chiavi importano `server-only` (la
 compilazione si ferma se finiscono nel browser), un test controlla il codice sorgente, uno script cerca le
 chiavi nel pacchetto compilato.
+
+## 4 dicembre 2026 · Fase 1
+
+**Il saldo non si salva: si ricalcola.** Litri disponibili = somma delle righe valide − 600 × bonus dati.
+Un saldo salvato potrebbe "andare fuori sincrono" con le righe; ricalcolato, no. Con poche centinaia di
+tessere il calcolo è istantaneo.
+
+**Stessa regola in due posti, controllata da un test.** Il calcolo esiste nell'app (per mostrare subito
+il risultato) e nel database (per la ricerca e per fotografare i litri al momento del bonus). Un test
+confronta i due su 40 tessere generate a caso.
+
+**Numeri in centesimi di litro.** In JavaScript 0,1 + 0,2 non fa 0,3: le somme si fanno in centesimi e il
+database usa numeri decimali esatti.
+
+**Niente si modifica, tutto si annulla.** Righe e bonus non si cambiano e non si cancellano: il titolare li
+annulla con un motivo (finisce nel registro) e si reinserisce la riga giusta. Così ogni correzione resta visibile.
+
+**Foglio + riga.** Quando una tessera di carta è piena se ne consegna un'altra con la stessa targa: le righe
+si distinguono per foglio (1, 2, …) e numero di riga stampato. La coppia foglio-riga è unica per tessera:
+è ciò che, dalla Fase 4, impedirà di registrare due volte la stessa riga caricando di nuovo la stessa foto.
+
+**Limiti di plausibilità.** Massimo 150 litri per riga; date non future e non più vecchie di un anno,
+calcolate sull'ora italiana. La targa accetta anche formati esteri o vecchi (4–10 caratteri): il formato
+AB123CD dà solo un avviso, non un blocco.
+
+**Controprova dei test.** Indebolite di proposito quattro regole (riga unica, divieto di modifica, arrotondamento
+del calcolo, lettura delle tessere): 4 test diventati rossi, poi regole ripristinate.

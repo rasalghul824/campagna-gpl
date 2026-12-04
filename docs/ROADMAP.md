@@ -23,13 +23,27 @@ di sicurezza; controlli automatici su GitHub.
 **Da fare con il titolare (una volta):** creare il progetto Supabase, applicare la migrazione, disattivare
 la registrazione pubblica, creare gli account. Istruzioni in [`INSTALLAZIONE.md`](INSTALLAZIONE.md).
 
-## Fase 1 · Dati e calcolo litri
+## Fase 1 · Dati e calcolo litri ✅
 
-**Costruire:** tabelle tessere (targa normalizzata, numero tessera), rifornimenti (numero riga, data, litri),
-bonus dati; calcolo dei litri dall'ultimo bonus come funzione isolata.
+**Costruito:** tabelle `tessere` (una per targa, targa normalizzata e non modificabile), `rifornimenti`
+(foglio, riga, data, litri), `bonus` (litri al momento calcolati dal database); annullamento con motivo
+solo dal titolare, scritto nel registro; vista `riepilogo_tessere`; calcolo del saldo in
+`src/lib/dominio/saldo.ts` e nella funzione SQL `calcola_riepilogo`.
 
-**Test:** somma corretta su 599 / 600 / 1.250 L; litri a zero, negativi o oltre il serbatoio rifiutati;
-ricalcolo ripetuto con lo stesso risultato; targa normalizzata (AB 123 CD → AB123CD); una targa = una tessera attiva.
+**Regola del saldo:** litri disponibili = litri validi − 600 × bonus dati. I litri oltre i 600 restano
+al cliente; una riga inserita in ritardo conta comunque.
+
+**Test che devono passare:**
+- [x] 599 L → nessun bonus; 600 L → uno; 1.250 L → due con 50 L di resto
+- [x] Litri a zero, negativi, oltre 150 o scritti in modo ambiguo rifiutati; virgola italiana accettata
+- [x] Nessun errore di arrotondamento sui decimali; ordine delle righe e ricalcolo non cambiano il risultato
+- [x] Targa normalizzata (AB 123 CD → AB123CD); una targa = una tessera; la targa non cambia mai
+- [x] Stessa riga della stessa tessera registrata una volta sola
+- [x] Date future o più vecchie di un anno rifiutate (ora italiana)
+- [x] Righe e bonus non si modificano né si cancellano, nemmeno con la chiave segreta; tessere solo disattivate
+- [x] Solo il titolare annulla, con motivo, una volta sola; l'annullamento finisce nel registro
+- [x] I litri al momento del bonus li calcola il database, il dipendente non può falsificarli
+- [x] Il calcolo dell'app e quello del database coincidono su 40 tessere casuali
 
 ## Fase 2 · Inserimento a mano
 
