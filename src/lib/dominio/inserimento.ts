@@ -2,7 +2,8 @@ import { oggiItalia, schemaRiga, type RigaRifornimento } from "./rifornimento";
 
 export const RIGHE_PER_VOLTA_MAX = 30;
 
-export type RigaEsistente = { foglio: number; riga: number; annullato: boolean };
+/** Riga già registrata sulla tessera (data e litri servono ai controlli di coerenza). */
+export type RigaEsistente = { foglio: number; riga: number; annullato: boolean; data?: string; litri?: number };
 
 export type EsitoLotto =
   | { valido: true; righe: RigaRifornimento[] }

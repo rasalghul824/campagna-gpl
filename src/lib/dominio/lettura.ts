@@ -2,6 +2,7 @@ import { z } from "zod";
 import { controllaTarga } from "./targa";
 import { leggiLitri, schemaRiga } from "./rifornimento";
 import type { RigaEsistente } from "./inserimento";
+import { trovaDifferenze, type Differenza } from "./controlli";
 
 /**
  * Lettura della foto della tessera.
@@ -83,6 +84,8 @@ export type EsitoLettura =
       targaCoincide: boolean;
       righeNuove: RigaProposta[];
       giaRegistrate: number;
+      /** Righe già registrate che sulla foto hanno litri o data diversi (possibile modifica a penna). */
+      differenze: Differenza[];
       avvisi: string[];
     }
   | { ok: false; errore: string };
@@ -158,7 +161,9 @@ export function interpretaLettura(
     avvisi.push("Nessuna riga compilata trovata sulla foto.");
   }
 
-  return { ok: true, targaLetta, targaCoincide, righeNuove, giaRegistrate, avvisi };
+  const differenze = trovaDifferenze(letta.righe, contesto.esistenti, foglio);
+
+  return { ok: true, targaLetta, targaCoincide, righeNuove, giaRegistrate, differenze, avvisi };
 }
 
 /**
