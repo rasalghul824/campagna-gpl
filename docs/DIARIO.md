@@ -143,3 +143,17 @@ righe se manca) e il campo "numero tessera" non viene più chiesto nell'app.
 
 **Controprova.** Fatto contare al database anche i premi annullati: 2 test diventati rossi (incluso il confronto
 app/database su 40 tessere casuali), poi regola ripristinata.
+
+## 4 dicembre 2026 · Fase 4
+
+**Avvisi, non blocchi.** I controlli di coerenza (date all'indietro, righe doppie, righe saltate, data prima della
+campagna) mostrano un avviso giallo sulla riga ma non impediscono di salvare: ci sono casi veri che li fanno
+scattare (es. una riga lasciata vuota per errore). Decide il dipendente, che ha la scheda in mano.
+
+**Modifiche a penna = segnalazione al titolare.** Il caso più importante contro chi bara: un cliente che corregge
+a penna una riga già registrata (40 → 90). Le righe registrate non cambiano mai, ma se la foto mostra valori
+diversi compare un riquadro rosso e la segnalazione finisce nel registro, visibile nel pannello del titolare con
+la targa. Si confrontano solo valori letti con sicurezza, per non riempire il registro di falsi allarmi.
+
+**Stessi controlli a mano e da foto.** Le funzioni sono pure (`src/lib/dominio/controlli.ts`) e girano anche nel
+telefono mentre si scrive, quindi gli avvisi compaiono subito.

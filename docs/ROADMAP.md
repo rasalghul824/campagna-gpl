@@ -85,13 +85,23 @@ confronto); ogni lettura annotata nel registro; modello cambiabile con `GEMINI_M
 - [x] La chiave Gemini non finisce nel codice del browser
 - [ ] **30–50 tessere vere** con risultato atteso: `npm run valuta-lettura` (servono le foto)
 
-## Fase 4 · Controlli e conferma
+## Fase 4 · Controlli e conferma ✅
 
-**Costruire:** confronto con le righe già salvate (solo le nuove); avvisi su targa diversa, data futura o
-fuori campagna, timbro assente (avviso, non blocco).
+**Costruito:** controlli di coerenza ricalcolati mentre si scrive, sia a mano sia dopo la foto (avvisi gialli,
+mai blocchi): data che torna indietro rispetto alla riga precedente, riga identica alla precedente, righe
+saltate tra l'ultima registrata e le nuove, data prima dell'inizio campagna (quando sarà fissato in
+`INIZIO_CAMPAGNA`). Con la foto: righe già registrate che sulla scheda hanno litri o data diversi → riquadro
+rosso, e segnalazione salvata nel registro ("⚠ riga registrata diversa sulla scheda" nel pannello del titolare).
+Dalla Fase 3: righe già registrate saltate, targa diversa con conferma obbligatoria, timbro mancante segnalato.
 
-**Test:** stessa tessera caricata due volte → zero righe nuove; riga vecchia modificata a penna → segnalata;
-niente si salva senza conferma.
+**Test che devono passare:**
+- [x] Stessa scheda caricata due volte → zero righe nuove
+- [x] Riga già registrata modificata a penna (litri o data) → segnalata e salvata nel registro; righe incerte non segnalate
+- [x] Date all'indietro, righe doppie, righe saltate e date prima della campagna → avviso sulla riga giusta
+- [x] Righe annullate e reinserite non risultano "saltate"; i fogli sono indipendenti
+- [x] Niente si salva senza che il dipendente prema Salva (e spunti la conferma se la targa è diversa)
+
+**Da decidere:** data di inizio campagna (`INIZIO_CAMPAGNA` in `src/lib/dominio/regole.ts`).
 
 ## Fase 5 · Registro bonus dati
 
