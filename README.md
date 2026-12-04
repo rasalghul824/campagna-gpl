@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Campagna GPL
 
-## Getting Started
+Registro di controllo per la campagna GPL del distributore: ogni cliente ha una tessera legata alla
+targa, l'operatore annota data e litri a ogni rifornimento e ogni 600 litri il cliente riceve 5 €.
+Il bonus lo decide il dipendente: l'app serve a **controllare** e a **ritrovare in un attimo** i dati di
+una targa (rifornimenti registrati e bonus già dati), per il dipendente e per il titolare.
 
-First, run the development server:
+**Stack (tutto con piano gratuito):** Next.js 16 + TypeScript · Supabase (database PostgreSQL, accesso,
+regole RLS) · Tailwind CSS · Gemini Flash per leggere la foto della tessera (dalla Fase 3) · Vercel.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Stato dei lavori
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Si passa alla fase successiva solo quando tutti i test della fase sono verdi.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- [x] **Fase 0 · Fondamenta e sicurezza:** progetto, accesso con ruoli (titolare / dipendente), regole del database, registro attività non modificabile, controlli automatici
+- [ ] **Fase 1 · Dati e calcolo litri:** tessere, rifornimenti, bonus dati, calcolo dei litri
+- [ ] **Fase 2 · Inserimento a mano:** ricerca targa e aggiunta righe (è anche il piano B)
+- [ ] **Fase 3 · Foto e lettura Gemini**
+- [ ] **Fase 4 · Controlli e conferma**
+- [ ] **Fase 5 · Registro bonus dati**
+- [ ] **Fase 6 · Ricerca e pannello**
+- [ ] **Fase 7 · Collaudo e lancio**
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Dettagli e test di ogni fase: [`docs/ROADMAP.md`](docs/ROADMAP.md). Decisioni e motivazioni:
+[`docs/DIARIO.md`](docs/DIARIO.md). Messa in funzione: [`docs/INSTALLAZIONE.md`](docs/INSTALLAZIONE.md).
 
-## Learn More
+## Sicurezza: tre controlli in fila
 
-To learn more about Next.js, take a look at the following resources:
+1. **Proxy** (`src/proxy.ts`): chi non ha fatto l'accesso viene mandato al login.
+2. **Pagine e azioni** (`src/lib/server/utente.ts`): ogni pagina ricontrolla utente, profilo attivo e ruolo.
+3. **Database** (`supabase/migrations/`): le regole RLS decidono cosa può leggere e scrivere ciascuno,
+   anche se qualcuno aggirasse l'app. Il registro attività non si può modificare né cancellare da nessuno.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+L'app usa solo la chiave *pubblicabile* di Supabase. La chiave *segreta* serve solo allo script che crea
+gli account, sul computer del titolare.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Comandi
 
-## Deploy on Vercel
+| Comando | Cosa fa |
+|---|---|
+| `npm run dev` | Avvia l'app in locale |
+| `npm test` | Test unitari |
+| `npm run test:db` | Test delle regole del database (serve PostgreSQL, vedi sotto) |
+| `npm run lint` · `npm run typecheck` | Controllo del codice |
+| `npm run build` · `npm run verifica-bundle` | Compila e verifica che nessuna chiave segreta finisca nel browser |
+| `npm run crea-utente -- --email … --nome "…" --ruolo dipendente` | Crea un account |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+I test del database creano un database temporaneo su un PostgreSQL 16 locale
+(`DATABASE_URL`, predefinito `postgres://postgres@localhost:5432/postgres`) e simulano le parti di
+Supabase che servono (`tests/db/shim-supabase.sql`). Su GitHub girano da soli a ogni modifica.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Struttura
+
+| Percorso | Cosa fa |
+|---|---|
+| `supabase/migrations/` | Tabelle e regole di accesso del database |
+| `src/proxy.ts`, `src/lib/supabase-proxy.ts` | Rinnovo della sessione e redirect al login |
+| `src/lib/instradamento.ts` | Pagine pubbliche, aree per ruolo, redirect sicuri dopo il login |
+| `src/lib/env.ts`, `src/lib/server/env.ts` | Configurazione pubblica e segreta, validate |
+| `src/lib/server/` | Codice solo-server: client Supabase, utente corrente, registro attività |
+| `src/app/login/` | Pagina e azioni di accesso/uscita |
+| `src/app/titolare/` | Pannello del titolare (personale e ultime attività) |
+| `scripts/crea-utente.ts` | Creazione account (titolare o dipendente) |
+| `scripts/verifica-bundle.mjs` | Cerca chiavi segrete nel codice spedito al browser |
+| `tests/unit`, `tests/db` | Test |
