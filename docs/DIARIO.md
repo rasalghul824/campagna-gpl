@@ -118,3 +118,15 @@ chiedono di non inviare dati personali (la targa lo è). Decisione del titolare:
 da indicare nell'informativa ai clienti. Passare al piano a pagamento non richiede modifiche al codice.
 
 **Da fare:** misurare la precisione su 30–50 tessere vere con `npm run valuta-lettura`.
+
+## 4 dicembre 2026 · Soglia a 500 litri e scheda vera
+
+**500 litri invece di 600.** Decisione del titolare (numero tondo), presa prima dell'avvio. Cambiata in un solo
+punto per parte: `SOGLIA_LITRI` nell'app e `soglia_litri()` nel database (migrazione 0004); un test verifica che
+coincidano. Nessun dato salvato da correggere: il saldo si ricalcola sempre dalle righe. Le voci precedenti del
+diario che parlano di 600 litri descrivono la regola di allora.
+
+**Lettura adattata alla scheda vera.** Il prototipo di scheda (Taz Petroli) ha le colonne DATA, TARGA, LITRI
+RIFORNIMENTO, FIRMA OPERATORE E TIMBRO, il numero in "SCHEDA N°" e righe non numerate. Le istruzioni a Gemini ora
+descrivono questa scheda: il numero di riga è la posizione contando dall'alto, la targa di ogni riga viene
+confrontata con quella della tessera (avviso se diversa), totale e timbro finale vengono ignorati.

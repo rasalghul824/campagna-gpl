@@ -1,7 +1,7 @@
 # Campagna GPL
 
 Registro di controllo per la campagna GPL del distributore: ogni cliente ha una tessera legata alla
-targa, l'operatore annota data e litri a ogni rifornimento e ogni 600 litri il cliente riceve 5 €.
+targa, l'operatore annota data e litri a ogni rifornimento e ogni 500 litri il cliente riceve 5 €.
 Il bonus lo decide il dipendente: l'app serve a **controllare** e a **ritrovare in un attimo** i dati di
 una targa (rifornimenti registrati e bonus già dati), per il dipendente e per il titolare.
 

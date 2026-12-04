@@ -1,7 +1,7 @@
 # Piano di sviluppo
 
 Ogni fase ha i suoi test: si passa alla successiva solo quando sono tutti verdi.
-L'app è un **registro di controllo**: il bonus da 5 € ogni 600 litri lo decide il dipendente,
+L'app è un **registro di controllo**: il bonus da 5 € ogni 500 litri lo decide il dipendente,
 l'app serve a verificare e a ritrovare subito i dati di una targa.
 
 ## Fase 0 · Fondamenta e sicurezza ✅
@@ -30,11 +30,11 @@ la registrazione pubblica, creare gli account. Istruzioni in [`INSTALLAZIONE.md`
 solo dal titolare, scritto nel registro; vista `riepilogo_tessere`; calcolo del saldo in
 `src/lib/dominio/saldo.ts` e nella funzione SQL `calcola_riepilogo`.
 
-**Regola del saldo:** litri disponibili = litri validi − 600 × bonus dati. I litri oltre i 600 restano
+**Regola del saldo:** litri disponibili = litri validi − 500 × bonus dati. I litri oltre i 500 restano
 al cliente; una riga inserita in ritardo conta comunque.
 
 **Test che devono passare:**
-- [x] 599 L → nessun bonus; 600 L → uno; 1.250 L → due con 50 L di resto
+- [x] 499 L → nessun bonus; 500 L → uno; 1.050 L → due con 50 L di resto (soglia portata a 500 L il 4/12)
 - [x] Litri a zero, negativi, oltre 150 o scritti in modo ambiguo rifiutati; virgola italiana accettata
 - [x] Nessun errore di arrotondamento sui decimali; ordine delle righe e ricalcolo non cambiano il risultato
 - [x] Targa normalizzata (AB 123 CD → AB123CD); una targa = una tessera; la targa non cambia mai
@@ -94,7 +94,7 @@ niente si salva senza conferma.
 
 ## Fase 5 · Registro bonus dati
 
-**Costruire:** pulsante "Bonus dato" (i litri ripartono da lì); avviso se i litri non arrivano a 600, ma
+**Costruire:** pulsante "Bonus dato" (i litri ripartono da lì); avviso se i litri non arrivano a 500, ma
 decide il dipendente; correzioni solo dal titolare come storno.
 
 **Test:** bonus segnato due volte → il secondo è segnalato; litri dall'ultimo bonus sempre giusti; ogni bonus
