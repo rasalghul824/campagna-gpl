@@ -47,3 +47,6 @@ prove-tessere/
 # Risorse del generatore di schede (modello con dati aziendali, font)
 strumenti/genera-schede/modello.png
 strumenti/genera-schede/font/
+
+# Copie di sicurezza (contengono targhe ed email)
+backup/
