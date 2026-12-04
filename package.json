@@ -14,7 +14,8 @@
     "verifica-bundle": "node scripts/verifica-bundle.mjs",
     "crea-utente": "tsx --env-file=.env.local scripts/crea-utente.mts",
     "controlla-config": "tsx --env-file-if-exists=.env.local scripts/controlla-configurazione.mts",
-    "valuta-lettura": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/valuta-lettura.mts"
+    "valuta-lettura": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/valuta-lettura.mts",
+    "controlla-database": "tsx --env-file-if-exists=.env.local scripts/controlla-database.mts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

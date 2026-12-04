@@ -45,6 +45,7 @@ gli account, sul computer del titolare.
 | `npm run build` · `npm run verifica-bundle` | Compila e verifica che nessuna chiave segreta finisca nel browser |
 | `npm run crea-utente -- --email … --nome "…" --ruolo dipendente` | Crea un account |
 | `npm run valuta-lettura` | Misura la precisione della lettura su foto vere in `prove-tessere/` |
+| `npm run controlla-database` | Controlla che su Supabase siano applicate tutte le migrazioni |
 | `npm run controlla-config` | Controlla le chiavi in `.env.local` (aggiungi `-- --prova-gemini` per provare Gemini) |
 
 I test del database creano un database temporaneo su un PostgreSQL 16 locale

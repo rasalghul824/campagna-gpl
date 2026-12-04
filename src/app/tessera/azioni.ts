@@ -51,6 +51,7 @@ export async function creaTessera(_prec: StatoSemplice, form: FormData): Promise
   const supabase = await creaClientServer();
   const { error } = await supabase.from("tessere").insert({ targa: esito.targa, numero });
   if (error) {
+    console.error(`[tessere] creazione non riuscita: ${error.code} ${error.message}`);
     if (error.code === "23505" && error.message.includes("numero")) {
       return { errore: `Il numero tessera ${numero} è già assegnato a un'altra targa` };
     }
@@ -91,6 +92,7 @@ export async function aggiungiRighe(_prec: StatoRighe, form: FormData): Promise<
   });
 
   if (error) {
+    console.error(`[righe] salvataggio non riuscito: ${error.code} ${error.message}`);
     if (error.code === "23505") {
       return {
         ...vuoto,
@@ -98,7 +100,11 @@ export async function aggiungiRighe(_prec: StatoRighe, form: FormData): Promise<
       };
     }
     if (error.code === "22023") return { ...vuoto, errore: error.message };
-    return { ...vuoto, errore: "Salvataggio non riuscito. Nessuna riga salvata: riprova." };
+    if (error.code === "PGRST202" || error.code === "42883") {
+      return { ...vuoto, errore: "Il database non è aggiornato (manca una migrazione). Avvisa il titolare: npm run controlla-database." };
+    }
+    if (error.code === "42501") return { ...vuoto, errore: "Operazione non permessa: account o tessera non abilitati." };
+    return { ...vuoto, errore: `Salvataggio non riuscito (codice ${error.code ?? "?"}). Nessuna riga salvata: riprova.` };
   }
 
   refresh();

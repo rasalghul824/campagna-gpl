@@ -1,6 +1,7 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { io } from "next/cache";
 import { envPubblico } from "@/lib/env";
 
 /**
@@ -9,6 +10,9 @@ import { envPubblico } from "@/lib/env";
  * le sue regole (RLS) come se fosse l'utente stesso. Nessun privilegio extra.
  */
 export async function creaClientServer() {
+  // Tutto ciò che dipende dalla sessione va calcolato a ogni richiesta, mai
+  // nella pagina pre-generata (il controllo del token usa l'ora corrente).
+  await io();
   const env = envPubblico();
   const cookieStore = await cookies();
 
