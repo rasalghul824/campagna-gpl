@@ -14,8 +14,7 @@ import type { RigaEsistente } from "./inserimento";
 export const SCHEMA_RISPOSTA_GEMINI = {
   type: "OBJECT",
   properties: {
-    targa: { type: "STRING", nullable: true, description: "Targa del veicolo: quella scritta nelle righe (la più frequente)" },
-    numero_tessera: { type: "INTEGER", nullable: true, description: "Numero scritto accanto a SCHEDA N°" },
+    targa: { type: "STRING", nullable: true, description: "Targa scritta accanto a SCHEDA N°" },
     foglio: { type: "INTEGER", nullable: true, description: "Numero del foglio, solo se indicato esplicitamente" },
     righe: {
       type: "ARRAY",
@@ -33,13 +32,13 @@ export const SCHEMA_RISPOSTA_GEMINI = {
       },
     },
   },
-  required: ["targa", "numero_tessera", "foglio", "righe"],
+  required: ["targa", "foglio", "righe"],
 } as const;
 
 export function istruzioniGemini(oggi: string): string {
   return [
     "Leggi una scheda raccolta rifornimenti GPL di un distributore, compilata a mano in stampatello.",
-    "In alto: 'SCHEDA N°' seguito da un numero (è numero_tessera) e 'INTESTATARIO / NOTE' (da ignorare).",
+    "In alto, accanto a 'SCHEDA N°', è scritta la TARGA del veicolo: è il campo targa. Se lì manca o è illeggibile, usa la targa scritta nelle righe. 'INTESTATARIO / NOTE' va ignorato.",
     "Sotto c'è una tabella con le colonne DATA, TARGA, LITRI RIFORNIMENTO, FIRMA OPERATORE E TIMBRO.",
     "Le righe non sono numerate: il numero di riga è la posizione nella tabella contando dall'alto, comprese le righe vuote (1 = prima riga sotto l'intestazione).",
     "Trascrivi SOLO le righe compilate (con data, targa o litri). Ignora le righe vuote.",
@@ -54,7 +53,6 @@ export function istruzioniGemini(oggi: string): string {
 
 const schemaLetta = z.object({
   targa: z.string().nullable().catch(null),
-  numero_tessera: z.number().int().positive().nullable().catch(null),
   foglio: z.number().int().min(1).max(50).nullable().catch(null),
   righe: z
     .array(
@@ -83,7 +81,6 @@ export type EsitoLettura =
       ok: true;
       targaLetta: string | null;
       targaCoincide: boolean;
-      numeroLetto: number | null;
       righeNuove: RigaProposta[];
       giaRegistrate: number;
       avvisi: string[];
@@ -161,7 +158,7 @@ export function interpretaLettura(
     avvisi.push("Nessuna riga compilata trovata sulla foto.");
   }
 
-  return { ok: true, targaLetta, targaCoincide, numeroLetto: letta.numero_tessera, righeNuove, giaRegistrate, avvisi };
+  return { ok: true, targaLetta, targaCoincide, righeNuove, giaRegistrate, avvisi };
 }
 
 /**

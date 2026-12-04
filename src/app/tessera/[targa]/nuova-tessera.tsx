@@ -11,21 +11,11 @@ export function NuovaTessera({ targa, avviso }: { targa: string; avviso: string 
     <section className="flex flex-col gap-4 rounded-xl border border-zinc-200 p-4">
       <div>
         <h2 className="text-lg font-medium">Nessuna tessera per {targa}</h2>
-        <p className="text-sm text-zinc-600">Controlla la targa. Se è giusta, crea la tessera del cliente.</p>
+        <p className="text-sm text-zinc-600">Controlla la targa. Se è giusta, crea la tessera: la targa è anche il numero della scheda.</p>
       </div>
       {avviso && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">{avviso}</p>}
       <form action={azione} className="flex flex-col gap-3">
         <input type="hidden" name="targa" value={targa} />
-        <label className="flex flex-col gap-1">
-          <span className="text-sm font-medium">Numero stampato sulla tessera (se c&apos;è)</span>
-          <input
-            name="numero"
-            inputMode="numeric"
-            pattern="[0-9]*"
-            autoComplete="off"
-            className="rounded-lg border border-zinc-300 px-3 py-3 text-base"
-          />
-        </label>
         {stato.errore && (
           <p role="alert" className="text-sm text-red-700">
             {stato.errore}

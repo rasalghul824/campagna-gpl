@@ -21,14 +21,13 @@ const riga = (n: number, extra: Partial<Record<string, unknown>> = {}) => ({
 describe("interpretaLettura", () => {
   it("propone le righe lette, con la virgola italiana", () => {
     const e = interpretaLettura(
-      { targa: "AB 123 CD", numero_tessera: 17, foglio: 1, righe: [riga(1), riga(2, { litri: "38.2" })] },
+      { targa: "AB 123 CD", foglio: 1, righe: [riga(1), riga(2, { litri: "38.2" })] },
       contesto(),
     );
     expect(e).toMatchObject({
       ok: true,
       targaLetta: "AB123CD",
       targaCoincide: true,
-      numeroLetto: 17,
       giaRegistrate: 0,
       avvisi: [],
       righeNuove: [
@@ -40,7 +39,7 @@ describe("interpretaLettura", () => {
 
   it("salta le righe già registrate (la stessa tessera fotografata di nuovo)", () => {
     const e = interpretaLettura(
-      { targa: "AB123CD", numero_tessera: null, foglio: null, righe: [riga(1), riga(2), riga(3)] },
+      { targa: "AB123CD", foglio: null, righe: [riga(1), riga(2), riga(3)] },
       contesto([
         { foglio: 1, riga: 1, annullato: false },
         { foglio: 1, riga: 2, annullato: false },
@@ -51,16 +50,16 @@ describe("interpretaLettura", () => {
 
   it("ripropone una riga che era stata annullata", () => {
     const e = interpretaLettura(
-      { targa: "AB123CD", numero_tessera: null, foglio: 1, righe: [riga(2)] },
+      { targa: "AB123CD", foglio: 1, righe: [riga(2)] },
       contesto([{ foglio: 1, riga: 2, annullato: true }]),
     );
     expect(e).toMatchObject({ ok: true, giaRegistrate: 0, righeNuove: [{ riga: "2" }] });
   });
 
   it("avvisa se la targa sulla foto è diversa o illeggibile", () => {
-    const diversa = interpretaLettura({ targa: "ZZ999ZZ", numero_tessera: null, foglio: 1, righe: [riga(1)] }, contesto());
+    const diversa = interpretaLettura({ targa: "ZZ999ZZ", foglio: 1, righe: [riga(1)] }, contesto());
     expect(diversa).toMatchObject({ ok: true, targaCoincide: false, avvisi: [expect.stringContaining("ZZ999ZZ")] });
-    const illeggibile = interpretaLettura({ targa: null, numero_tessera: null, foglio: 1, righe: [riga(1)] }, contesto());
+    const illeggibile = interpretaLettura({ targa: null, foglio: 1, righe: [riga(1)] }, contesto());
     expect(illeggibile).toMatchObject({ ok: true, targaLetta: null, targaCoincide: false });
   });
 
@@ -68,7 +67,6 @@ describe("interpretaLettura", () => {
     const e = interpretaLettura(
       {
         targa: "AB123CD",
-        numero_tessera: null,
         foglio: 1,
         righe: [
           riga(1, { incerta: true }),
@@ -92,13 +90,13 @@ describe("interpretaLettura", () => {
   });
 
   it("usa il foglio letto sulla tessera, se c'è", () => {
-    const e = interpretaLettura({ targa: "AB123CD", numero_tessera: null, foglio: 2, righe: [riga(1)] }, contesto([{ foglio: 1, riga: 1, annullato: false }]));
+    const e = interpretaLettura({ targa: "AB123CD", foglio: 2, righe: [riga(1)] }, contesto([{ foglio: 1, riga: 1, annullato: false }]));
     expect(e).toMatchObject({ ok: true, giaRegistrate: 0, righeNuove: [{ foglio: "2", riga: "1" }] });
   });
 
   it("tiene una sola volta una riga letta due volte", () => {
     const e = interpretaLettura(
-      { targa: "AB123CD", numero_tessera: null, foglio: 1, righe: [riga(3), riga(3, { litri: "10" })] },
+      { targa: "AB123CD", foglio: 1, righe: [riga(3), riga(3, { litri: "10" })] },
       contesto(),
     );
     expect(e).toMatchObject({ ok: true, righeNuove: [{ riga: "3", litri: "40,5" }] });
@@ -111,7 +109,7 @@ describe("interpretaLettura", () => {
   });
 
   it("avvisa se sulla foto non c'è nessuna riga compilata", () => {
-    const e = interpretaLettura({ targa: "AB123CD", numero_tessera: null, foglio: 1, righe: [] }, contesto());
+    const e = interpretaLettura({ targa: "AB123CD", foglio: 1, righe: [] }, contesto());
     expect(e).toMatchObject({ ok: true, righeNuove: [], avvisi: [expect.stringContaining("Nessuna riga")] });
   });
 });
@@ -121,21 +119,19 @@ describe("scheda reale (targa su ogni riga, righe non numerate)", () => {
     const e = interpretaLettura(
       {
         targa: "AB123CD",
-        numero_tessera: 42,
         foglio: null,
         righe: [riga(1, { targa: "AB 123 CD" }), riga(2, { targa: "AB123CO" }), riga(3, { targa: null })],
       },
       contesto(),
     );
     if (!e.ok) throw new Error("atteso ok");
-    expect(e.numeroLetto).toBe(42);
     expect(e.righeNuove.map((r) => r.avviso)).toEqual([null, expect.stringContaining('targa scritta "AB123CO"'), null]);
   });
 
   it("le istruzioni descrivono la scheda vera", async () => {
     const { istruzioniGemini } = await import("@/lib/dominio/lettura");
     const testo = istruzioniGemini(OGGI);
-    for (const parola of ["SCHEDA N°", "TARGA", "LITRI RIFORNIMENTO", "FIRMA OPERATORE E TIMBRO", "contando dall'alto", "TOTALE LITRI ACCUMULATI", OGGI]) {
+    for (const parola of ["SCHEDA N°", "è scritta la TARGA", "TARGA", "LITRI RIFORNIMENTO", "FIRMA OPERATORE E TIMBRO", "contando dall'alto", "TOTALE LITRI ACCUMULATI", OGGI]) {
       expect(testo).toContain(parola);
     }
   });
@@ -183,10 +179,10 @@ describe("chiamata a Gemini", () => {
     const finta = (async (u: string, i: RequestInit) => {
       url = u;
       init = i;
-      return rispostaOk('{"targa":"AB123CD","numero_tessera":null,"foglio":1,"righe":[]}');
+      return rispostaOk('{"targa":"AB123CD","foglio":1,"righe":[]}');
     }) as unknown as typeof fetch;
     const r = await leggiFotoConGemini(foto, OGGI, finta);
-    expect(r).toEqual({ targa: "AB123CD", numero_tessera: null, foglio: 1, righe: [] });
+    expect(r).toEqual({ targa: "AB123CD", foglio: 1, righe: [] });
     expect(url).toContain("gemini-3.5-flash-lite:generateContent");
     expect(url).not.toContain("AQ.");
     expect((init?.headers as Record<string, string>)["x-goog-api-key"]).toBe("AQ.chiave-di-prova-0000000000");
