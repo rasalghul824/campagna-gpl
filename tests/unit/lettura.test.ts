@@ -116,6 +116,31 @@ describe("interpretaLettura", () => {
   });
 });
 
+describe("scheda reale (targa su ogni riga, righe non numerate)", () => {
+  it("accetta la targa ripetuta sulle righe e segnala le righe con una targa diversa", () => {
+    const e = interpretaLettura(
+      {
+        targa: "AB123CD",
+        numero_tessera: 42,
+        foglio: null,
+        righe: [riga(1, { targa: "AB 123 CD" }), riga(2, { targa: "AB123CO" }), riga(3, { targa: null })],
+      },
+      contesto(),
+    );
+    if (!e.ok) throw new Error("atteso ok");
+    expect(e.numeroLetto).toBe(42);
+    expect(e.righeNuove.map((r) => r.avviso)).toEqual([null, expect.stringContaining('targa scritta "AB123CO"'), null]);
+  });
+
+  it("le istruzioni descrivono la scheda vera", async () => {
+    const { istruzioniGemini } = await import("@/lib/dominio/lettura");
+    const testo = istruzioniGemini(OGGI);
+    for (const parola of ["SCHEDA N°", "TARGA", "LITRI RIFORNIMENTO", "FIRMA OPERATORE E TIMBRO", "contando dall'alto", "TOTALE LITRI ACCUMULATI", OGGI]) {
+      expect(testo).toContain(parola);
+    }
+  });
+});
+
 describe("tipoImmagine", () => {
   it("riconosce JPEG, PNG e WEBP dai primi byte", () => {
     expect(tipoImmagine(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]))).toBe("image/jpeg");
