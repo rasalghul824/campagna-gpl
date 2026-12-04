@@ -68,6 +68,13 @@ console.log("\nControllo database\n");
   else ok("0005 azzeramento dopo il premio");
 }
 
+// 0006 · premio sicuro
+{
+  const { error } = await db.rpc("registra_premio", { p_tessera_id: 0 });
+  if (nonTrovata(error)) ko("Funzione registra_premio assente", esegui("20261204000006_premio_sicuro.sql"));
+  else ok("0006 registrazione dei premi");
+}
+
 // Account
 {
   const { data, error } = await db.from("profili").select("ruolo, attivo");

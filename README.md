@@ -17,7 +17,7 @@ Si passa alla fase successiva solo quando tutti i test della fase sono verdi.
 - [x] **Fase 2 · Inserimento a mano:** ricerca per targa, creazione tessera, inserimento di più righe tutto-o-niente (è anche il piano B)
 - [x] **Fase 3 · Foto e lettura Gemini:** foto ridotta nel telefono, lettura a schema fisso, righe proposte nel modulo, foto mai salvata, ripiego automatico sull'inserimento a mano
 - [x] **Fase 4 · Controlli e conferma:** avvisi su date all'indietro, righe doppie, righe saltate, righe già registrate modificate a penna (segnalate al titolare)
-- [ ] **Fase 5 · Registro bonus dati**
+- [x] **Fase 5 · Registro premi:** pulsante "Premio dato" che azzera il conteggio, conferma obbligatoria sotto i 500 L, doppio premio impossibile, annullamenti del titolare con motivo
 - [ ] **Fase 6 · Ricerca e pannello**
 - [ ] **Fase 7 · Collaudo e lancio**
 

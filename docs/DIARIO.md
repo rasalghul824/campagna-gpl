@@ -157,3 +157,20 @@ la targa. Si confrontano solo valori letti con sicurezza, per non riempire il re
 
 **Stessi controlli a mano e da foto.** Le funzioni sono pure (`src/lib/dominio/controlli.ts`) e girano anche nel
 telefono mentre si scrive, quindi gli avvisi compaiono subito.
+
+## 4 dicembre 2026 · Correzioni e Fase 5
+
+**Sessione letta sempre al momento.** Next.js 16 segnalava "Date.now() durante il prerendering" sulle pagine con
+utente: la verifica del token usa l'ora corrente. Ora `creaClientServer` chiama `await io()` prima di leggere la
+sessione, come indica la documentazione: tutto ciò che dipende dall'utente si calcola a ogni richiesta.
+
+**Errori leggibili.** Un salvataggio fallito ora mostra il codice d'errore e lo scrive nel terminale; lo script
+`npm run controlla-database` dice quali migrazioni risultano applicate su Supabase.
+
+**Premio: il database non permette doppioni.** Un premio azzera i litri, quindi un secondo premio subito dopo
+troverebbe 0 litri: il database lo rifiuta. Per due tocchi davvero simultanei (due telefoni) il premio blocca la
+riga della tessera finché non è registrato; il secondo aspetta, trova 0 litri e viene rifiutato.
+
+**Sotto soglia: decide il dipendente, ma resta scritto.** Si può dare il premio prima dei 500 litri (casi
+particolari), solo spuntando una conferma; la conferma è ricontrollata sul server e il premio compare come
+"sotto soglia" nell'elenco e nel registro.

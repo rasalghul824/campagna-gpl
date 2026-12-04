@@ -103,13 +103,21 @@ Dalla Fase 3: righe già registrate saltate, targa diversa con conferma obbligat
 
 **Da decidere:** data di inizio campagna (`INIZIO_CAMPAGNA` in `src/lib/dominio/regole.ts`).
 
-## Fase 5 · Registro bonus dati
+## Fase 5 · Registro premi ✅
 
-**Costruire:** pulsante "Bonus dato" (i litri ripartono da lì); avviso se i litri non arrivano a 500, ma
-decide il dipendente; correzioni solo dal titolare come storno.
+**Costruito:** pulsante "Premio dato: 5 €" nella pagina della tessera (verde quando il cliente ha 500 litri);
+sotto i 500 litri il dipendente può comunque dare il premio ma deve spuntare una conferma, e il premio resta
+segnato "sotto soglia" (nell'elenco e nel registro); funzione SQL `registra_premio` che registra premio e attività
+insieme; un premio senza litri da azzerare viene rifiutato; due premi contemporanei sulla stessa tessera: il
+secondo aspetta e viene rifiutato; il titolare può annullare righe e premi dalla pagina della tessera, con motivo.
 
-**Test:** bonus segnato due volte → il secondo è segnalato; litri dall'ultimo bonus sempre giusti; ogni bonus
-ha data e nome di chi l'ha dato.
+**Test che devono passare:**
+- [x] Premio registrato: litri azzerati, nome di chi l'ha dato, voce nel registro
+- [x] Doppio tocco: il secondo premio è rifiutato ("premio già registrato?")
+- [x] Due premi nello stesso istante: ne passa uno solo (verificato togliendo il blocco: il test diventa rosso)
+- [x] Premio sotto i 500 litri: solo con conferma (ricontrollata sul server) e segnato nel registro
+- [x] Anonimi, account disattivati, tessere disattivate: niente premio
+- [x] Annullamento solo del titolare, con motivo di almeno 3 caratteri; i litri tornano disponibili
 
 ## Fase 6 · Ricerca e pannello
 

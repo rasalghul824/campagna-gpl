@@ -7,7 +7,8 @@ Da fare una volta sola. Servono un account Supabase e uno Vercel (entrambi gratu
 1. Su https://supabase.com crea un progetto (regione: **Europe – Frankfurt** o la più vicina).
 2. **SQL Editor** → esegui **in ordine**, uno alla volta, i file della cartella `supabase/migrations/`
    (incolla il contenuto → *Run*): `…0001_fondamenta.sql`, `…0002_tessere_rifornimenti.sql`, `…0003_inserimento_righe.sql`,
-   `…0004_soglia_500_litri.sql`, `…0005_azzeramento_dopo_bonus.sql`.
+   `…0004_soglia_500_litri.sql`, `…0005_azzeramento_dopo_bonus.sql`, `…0006_premio_sicuro.sql`.
+   `npm run controlla-database` dice quali risultano applicati.
    Ogni volta che arriva una migrazione nuova, si esegue solo quella nuova.
 3. **Authentication → Sign In / Providers → Email**: lascia attivo l'accesso con email e password.
 4. **Authentication → Sign In / Providers**: **disattiva "Allow new users to sign up"**. Gli account li crei solo tu.
