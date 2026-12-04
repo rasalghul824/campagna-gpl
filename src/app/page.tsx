@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { richiediUtente } from "@/lib/server/utente";
 import { PulsanteEsci } from "./pulsante-esci";
+import { RicercaTarga } from "./ricerca-targa";
 
 export default function Home() {
   return (
@@ -20,16 +21,16 @@ async function Benvenuto() {
       <header className="flex items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">Ciao, {utente.nome}</h1>
-          <p className="text-sm text-zinc-600">
-            Ruolo: {utente.ruolo === "titolare" ? "titolare" : "dipendente"}
-          </p>
+          <p className="text-sm text-zinc-600">Campagna GPL · 5 € ogni 600 litri</p>
         </div>
         <PulsanteEsci />
       </header>
 
       <section className="rounded-xl border border-zinc-200 p-4">
-        <p className="text-sm text-zinc-700">
-          Qui arriveranno la ricerca per targa e il caricamento delle tessere (fasi successive).
+        <RicercaTarga />
+        <p className="mt-3 text-xs text-zinc-500">
+          Spazi e trattini non contano: «ab 123 cd» e «AB-123-CD» sono la stessa targa. Se la tessera non esiste
+          ancora, potrai crearla.
         </p>
       </section>
 
