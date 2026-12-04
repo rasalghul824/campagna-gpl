@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { controllaTarga, normalizzaTarga, targaItalianaStandard } from "@/lib/dominio/targa";
 import { calcolaSaldo, type RigaPerSaldo } from "@/lib/dominio/saldo";
 import { leggiLitri, oggiItalia, schemaRiga } from "@/lib/dominio/rifornimento";
+import { SOGLIA_LITRI } from "@/lib/dominio/regole";
 
 const righe = (...litri: number[]): RigaPerSaldo[] => litri.map((l) => ({ litri: l, annullato: false }));
 const bonus = (n: number) => Array.from({ length: n }, () => ({ annullato: false }));
@@ -33,48 +34,53 @@ describe("targa", () => {
 });
 
 describe("calcolo del saldo", () => {
-  it("599 litri: nessun bonus, ne mancano 1", () => {
-    const s = calcolaSaldo(righe(599), []);
-    expect(s).toMatchObject({ litriTotali: 599, bonusMaturati: 0, bonusSpettanti: 0, litriMancanti: 1 });
+  it("la soglia della campagna è 500 litri", () => {
+    expect(SOGLIA_LITRI).toBe(500);
   });
 
-  it("600 litri esatti: un bonus spettante", () => {
-    const s = calcolaSaldo(righe(300, 300), []);
+  it("499 litri: nessun bonus, ne manca 1", () => {
+    const s = calcolaSaldo(righe(499), []);
+    expect(s).toMatchObject({ litriTotali: 499, bonusMaturati: 0, bonusSpettanti: 0, litriMancanti: 1 });
+  });
+
+  it("500 litri esatti: un bonus spettante", () => {
+    const s = calcolaSaldo(righe(250, 250), []);
     expect(s).toMatchObject({ bonusMaturati: 1, bonusSpettanti: 1, litriMancanti: 0 });
   });
 
-  it("1.250 litri: due bonus e 50 litri di resto", () => {
-    const s = calcolaSaldo(righe(500, 500, 250), bonus(2));
-    expect(s).toMatchObject({ bonusMaturati: 2, bonusDati: 2, bonusSpettanti: 0, litriDisponibili: 50, litriMancanti: 550 });
+  it("1.050 litri: due bonus e 50 litri di resto", () => {
+    const s = calcolaSaldo(righe(400, 400, 250), bonus(2));
+    expect(s).toMatchObject({ bonusMaturati: 2, bonusDati: 2, bonusSpettanti: 0, litriDisponibili: 50, litriMancanti: 450 });
   });
 
-  it("i litri oltre i 600 restano al cliente dopo il bonus", () => {
-    const s = calcolaSaldo(righe(400, 250), bonus(1));
-    expect(s).toMatchObject({ litriDisponibili: 50, litriMancanti: 550, anomalia: null });
+  it("i litri oltre i 500 restano al cliente dopo il bonus", () => {
+    const s = calcolaSaldo(righe(300, 250), bonus(1));
+    expect(s).toMatchObject({ litriDisponibili: 50, litriMancanti: 450, anomalia: null });
   });
 
   it("le righe annullate non contano", () => {
-    const s = calcolaSaldo([...righe(300, 300), { litri: 300, annullato: true }], []);
-    expect(s.litriTotali).toBe(600);
+    const s = calcolaSaldo([...righe(250, 250), { litri: 300, annullato: true }], []);
+    expect(s.litriTotali).toBe(500);
   });
 
   it("i bonus annullati non contano", () => {
-    const s = calcolaSaldo(righe(600), [{ annullato: true }]);
+    const s = calcolaSaldo(righe(500), [{ annullato: true }]);
     expect(s).toMatchObject({ bonusDati: 0, bonusSpettanti: 1 });
   });
 
   it("segnala un bonus dato senza litri sufficienti", () => {
     const s = calcolaSaldo(righe(450), bonus(1));
     expect(s.anomalia).toMatch(/Dati 1 bonus/);
-    expect(s.litriDisponibili).toBe(-150);
-    expect(s.litriMancanti).toBe(600);
+    expect(s.litriDisponibili).toBe(-50);
+    expect(s.litriMancanti).toBe(500);
   });
 
   it("niente errori di arrotondamento con i decimali", () => {
-    // 0,1 + 0,2 in JavaScript fa 0,30000000000000004: qui deve fare 600 esatti.
-    const tante = Array.from({ length: 6000 }, () => 0.1);
-    expect(calcolaSaldo(righe(...tante), []).litriTotali).toBe(600);
-    expect(calcolaSaldo(righe(299.99, 300.01), []).bonusMaturati).toBe(1);
+    // 0,1 + 0,2 in JavaScript fa 0,30000000000000004: qui deve fare 500 esatti.
+    const tante = Array.from({ length: 5000 }, () => 0.1);
+    expect(calcolaSaldo(righe(...tante), []).litriTotali).toBe(500);
+    expect(calcolaSaldo(righe(249.99, 250.01), []).bonusMaturati).toBe(1);
+    expect(calcolaSaldo(righe(249.99, 250), []).bonusMaturati).toBe(0);
   });
 
   it("l'ordine delle righe non cambia il risultato e ricalcolare dà lo stesso valore", () => {

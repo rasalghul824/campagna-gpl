@@ -5,9 +5,9 @@ import { SOGLIA_LITRI } from "./regole";
  * public.calcola_riepilogo (un test verifica che diano lo stesso risultato).
  *
  * Il saldo non dipende dall'ordine delle righe né da quando sono state
- * inserite: si somma tutto ciò che è valido e si tolgono 600 litri per
+ * inserite: si somma tutto ciò che è valido e si tolgono 500 litri per
  * ogni bonus già dato. Così una riga inserita in ritardo conta comunque,
- * e i litri oltre i 600 restano al cliente per il bonus successivo.
+ * e i litri oltre i 500 restano al cliente per il bonus successivo.
  */
 
 export type RigaPerSaldo = { litri: number; annullato: boolean };

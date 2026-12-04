@@ -56,7 +56,7 @@ afterAll(async () => {
 });
 
 describe("regole uguali tra app e database", () => {
-  it("soglia e litri massimi coincidono", async () => {
+  it("soglia (500 L, dopo la migrazione 0004) e litri massimi coincidono", async () => {
     const { rows } = await db.query("select public.soglia_litri() s, public.litri_massimi_riga() m");
     expect(Number(rows[0].s)).toBe(SOGLIA_LITRI);
     expect(Number(rows[0].m)).toBe(LITRI_MASSIMI_RIGA);
@@ -277,8 +277,8 @@ describe("bonus", () => {
         litriTotali: 650,
         bonusMaturati: 1,
         bonusDati: 1,
-        litriDisponibili: 50,
-        litriMancanti: 550,
+        litriDisponibili: 150,
+        litriMancanti: 350,
       });
     });
   });

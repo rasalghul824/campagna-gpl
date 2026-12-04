@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { richiediUtente } from "@/lib/server/utente";
 import { PulsanteEsci } from "./pulsante-esci";
 import { RicercaTarga } from "./ricerca-targa";
+import { BONUS_EURO, SOGLIA_LITRI } from "@/lib/dominio/regole";
 
 export default function Home() {
   return (
@@ -21,7 +22,7 @@ async function Benvenuto() {
       <header className="flex items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">Ciao, {utente.nome}</h1>
-          <p className="text-sm text-zinc-600">Campagna GPL · 5 € ogni 600 litri</p>
+          <p className="text-sm text-zinc-600">Campagna GPL · {BONUS_EURO} € ogni {SOGLIA_LITRI} litri</p>
         </div>
         <PulsanteEsci />
       </header>
