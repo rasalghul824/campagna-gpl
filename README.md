@@ -44,6 +44,7 @@ gli account, sul computer del titolare.
 | `npm run lint` · `npm run typecheck` | Controllo del codice |
 | `npm run build` · `npm run verifica-bundle` | Compila e verifica che nessuna chiave segreta finisca nel browser |
 | `npm run crea-utente -- --email … --nome "…" --ruolo dipendente` | Crea un account |
+| `npm run controlla-config` | Controlla le chiavi in `.env.local` (aggiungi `-- --prova-gemini` per provare Gemini) |
 
 I test del database creano un database temporaneo su un PostgreSQL 16 locale
 (`DATABASE_URL`, predefinito `postgres://postgres@localhost:5432/postgres`) e simulano le parti di
@@ -61,6 +62,8 @@ Supabase che servono (`tests/db/shim-supabase.sql`). Su GitHub girano da soli a 
 | `src/lib/server/` | Codice solo-server: client Supabase, utente corrente, registro attività |
 | `src/app/login/` | Pagina e azioni di accesso/uscita |
 | `src/app/titolare/` | Pannello del titolare (personale e ultime attività) |
-| `scripts/crea-utente.ts` | Creazione account (titolare o dipendente) |
+| `scripts/crea-utente.mts` | Creazione account (titolare o dipendente) |
+| `scripts/controlla-configurazione.mts` | Controlla `.env.local` senza mostrare le chiavi |
+| `configurazione/LEGGIMI.md` | Dove e come inserire le chiavi |
 | `scripts/verifica-bundle.mjs` | Cerca chiavi segrete nel codice spedito al browser |
 | `tests/unit`, `tests/db` | Test |
