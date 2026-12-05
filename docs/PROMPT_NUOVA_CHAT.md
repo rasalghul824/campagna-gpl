@@ -59,7 +59,7 @@ della CI. Solo dopo dimmi cosa hai capito e cosa proponi.
   annullamenti del titolare), `/titolare` (totali, export CSV, personale, registro), `/titolare/clienti`,
   `/titolare/export/[tipo]`, `/account` (cambio password), `/login`, `/esci`.
 
-### 4. Database (migrazioni 0001–0007, tutte applicate)
+### 4. Database (migrazioni 0001–0008)
 
 | Migrazione | Contenuto |
 |---|---|
@@ -70,6 +70,7 @@ della CI. Solo dopo dimmi cosa hai capito e cosa proponi.
 | 0005 azzeramento_dopo_bonus | saldo = litri validi − litri azzerati dai premi validi (`litri_al_momento`); vista `riepilogo_tessere` |
 | 0006 premio_sicuro | `registra_premio`; blocco sulla tessera; premio con 0 litri rifiutato (niente doppioni, anche simultanei) |
 | 0007 ricerca_e_pannello | vista con `ultimo_rifornimento` e `ultimo_premio` |
+| 0008 titolare_verifica_due_passaggi | `ruolo_corrente()` riconosce il titolare solo con sessione `aal2` (codice app di autenticazione); `/verifica` nell'app, `npm run azzera-verifica` per emergenze |
 
 Regola: **una migrazione già applicata non si modifica mai**; ogni cambiamento è una migrazione nuova, da far
 eseguire a me nell'SQL Editor di Supabase, e poi `npm run controlla-database` (va aggiunto il controllo della

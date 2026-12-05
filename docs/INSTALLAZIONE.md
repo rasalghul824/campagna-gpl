@@ -49,3 +49,20 @@ pagamento (con i nostri volumi costa pochi centesimi o euro al mese) oppure scri
 - Dipendente che lascia: **Pannello del titolare → Personale → Disattiva**. Perde subito l'accesso,
   il suo nome resta nel registro. Si può riattivare con lo stesso pulsante.
 - Ognuno cambia la propria password da **Cambia password** nella home (consigliato al primo accesso).
+
+## 6. Sicurezza degli accessi
+
+- **Registrazioni pubbliche chiuse.** Supabase → Authentication → Sign In / Providers → disattiva
+  «Allow new users to sign up» → Save. Gli account li crea solo il titolare con `npm run crea-utente`.
+  `npm run controlla-database` segnala se sono ancora aperte.
+- **Verifica in due passaggi del titolare** (migrazione 0008). Oltre alla password serve il codice a 6
+  cifre di un'app di autenticazione (Google Authenticator, Microsoft Authenticator). Al primo accesso dopo
+  la migrazione l'app mostra un QR da inquadrare. Senza codice l'account del titolare non può fare nulla:
+  lo impone il database, non solo l'app. In Supabase → Authentication → Multi-Factor, «TOTP» deve essere
+  attivo (lo è di base). I dipendenti non cambiano.
+- **Telefono del titolare perso:** dal computer `npm run azzera-verifica -- --email titolare@…`, poi
+  accedere e configurare di nuovo; meglio cambiare anche la password.
+- **Uscita automatica** dopo 20 minuti senza usare l'app (anche a telefono spento o pagina chiusa: decide
+  il server). Il limite è `MINUTI_INATTIVITA` in `src/lib/instradamento.ts`.
+- **Protezioni nel browser:** sessione in cookie `httpOnly` (illeggibili da JavaScript) e regole di sicurezza
+  dei contenuti (CSP) in `next.config.ts`: la pagina carica e contatta solo questo sito.

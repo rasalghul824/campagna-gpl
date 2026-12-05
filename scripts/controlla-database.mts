@@ -82,6 +82,26 @@ console.log("\nControllo database\n");
   else ok("0007 ricerca e pannello");
 }
 
+// 0008 · verifica in due passaggi del titolare
+{
+  const { error } = await db.rpc("titolare_con_verifica");
+  if (error) ko("Verifica in due passaggi del titolare non attiva", esegui("20261205000008_titolare_verifica_due_passaggi.sql"));
+  else ok("0008 verifica in due passaggi obbligatoria per il titolare");
+}
+
+// Registrazioni pubbliche: devono essere chiuse (gli account li crea solo il titolare).
+{
+  const r = await fetch(`${url}/auth/v1/settings`, { headers: { apikey: chiave } }).catch(() => null);
+  const impostazioni = r?.ok ? ((await r.json()) as { disable_signup?: boolean }) : null;
+  if (!impostazioni) console.log("  · Impossibile leggere le impostazioni di accesso di Supabase");
+  else if (impostazioni.disable_signup) ok("Registrazioni pubbliche chiuse");
+  else
+    ko(
+      "Registrazioni pubbliche aperte: chiunque può creare un account (anche se poi non entra)",
+      "Supabase → Authentication → Sign In / Providers → disattiva «Allow new users to sign up» → Save",
+    );
+}
+
 // Account
 {
   const { data, error } = await db.from("profili").select("ruolo, attivo");

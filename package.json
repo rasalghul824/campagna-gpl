@@ -17,7 +17,8 @@
     "valuta-lettura": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/valuta-lettura.mts",
     "controlla-database": "tsx --env-file-if-exists=.env.local scripts/controlla-database.mts",
     "backup": "tsx --env-file-if-exists=.env.local scripts/backup.mts",
-    "ripristina": "tsx --env-file-if-exists=.env.local scripts/ripristina.mts"
+    "ripristina": "tsx --env-file-if-exists=.env.local scripts/ripristina.mts",
+    "azzera-verifica": "tsx --env-file=.env.local scripts/azzera-verifica.mts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

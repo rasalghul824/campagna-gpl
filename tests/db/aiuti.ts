@@ -52,7 +52,11 @@ export async function creaUtente(
   return id;
 }
 
-type Chi = { tipo: "anonimo" } | { tipo: "utente"; id: string } | { tipo: "servizio" };
+/**
+ * `aal`: livello della sessione. "aal2" = confermata con il codice
+ * dell'app di autenticazione (predefinito nei test); "aal1" = solo password.
+ */
+type Chi = { tipo: "anonimo" } | { tipo: "utente"; id: string; aal?: "aal1" | "aal2" } | { tipo: "servizio" };
 
 /**
  * Esegue `fn` con i permessi di qualcuno, come farebbe Supabase con il suo
@@ -69,6 +73,9 @@ export async function come<T>(db: Client, chi: Chi, fn: () => Promise<T>): Promi
     } else {
       await db.query("set local role authenticated");
       await db.query("select set_config('request.jwt.claim.sub', $1, true)", [chi.id]);
+      await db.query("select set_config('request.jwt.claims', $1, true)", [
+        JSON.stringify({ sub: chi.id, role: "authenticated", aal: chi.aal ?? "aal2" }),
+      ]);
     }
     return await fn();
   } finally {

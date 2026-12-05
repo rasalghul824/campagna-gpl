@@ -234,3 +234,54 @@ describe("controllo generale", () => {
     expect(rows).toEqual([]);
   });
 });
+
+describe("titolare: verifica in due passaggi obbligatoria", () => {
+  it("con la sola password (aal1) non ha i poteri del titolare né del personale", async () => {
+    await come(db, { tipo: "utente", id: titolare, aal: "aal1" }, async () => {
+      const { rows } = await db.query("select public.e_titolare() as t, public.e_personale() as p");
+      expect(rows[0]).toEqual({ t: false, p: false });
+    });
+  });
+
+  it("con la sola password vede solo il proprio profilo (all'app serve per chiedere il codice)", async () => {
+    await come(db, { tipo: "utente", id: titolare, aal: "aal1" }, async () => {
+      const { rows } = await db.query("select id, ruolo from public.profili");
+      expect(rows).toEqual([{ id: titolare, ruolo: "titolare" }]);
+    });
+  });
+
+  it("con la sola password non legge il registro, non modifica profili, non tocca le tessere", async () => {
+    await come(db, { tipo: "utente", id: titolare, aal: "aal1" }, async () => {
+      expect((await db.query("select * from public.registro_attivita")).rowCount).toBe(0);
+      const r = await db.query("update public.profili set attivo = false where id = $1", [mario]);
+      expect(r.rowCount).toBe(0);
+      expect((await db.query("select * from public.tessere")).rowCount).toBe(0);
+      expect((await errore(db, "insert into public.tessere (targa) values ('AB123CD')"))?.code).toBe("42501");
+      expect(
+        (await errore(db, "insert into public.registro_attivita (utente_id, azione) values ($1, 'prova')", [titolare]))
+          ?.code,
+      ).toBe("42501");
+    });
+  });
+
+  it("con la sola password non può annullare righe o premi", async () => {
+    await come(db, { tipo: "utente", id: titolare, aal: "aal1" }, async () => {
+      expect((await errore(db, "select public.annulla_rifornimento(1, 'prova')"))?.code).toBe("42501");
+      expect((await errore(db, "select public.annulla_bonus(1, 'prova')"))?.code).toBe("42501");
+    });
+  });
+
+  it("dopo il codice (aal2) torna ad avere tutti i poteri", async () => {
+    await come(db, { tipo: "utente", id: titolare, aal: "aal2" }, async () => {
+      const { rows } = await db.query("select public.e_titolare() as t, public.e_personale() as p");
+      expect(rows[0]).toEqual({ t: true, p: true });
+    });
+  });
+
+  it("i dipendenti non cambiano: lavorano anche con la sola password", async () => {
+    await come(db, { tipo: "utente", id: mario, aal: "aal1" }, async () => {
+      const { rows } = await db.query("select public.e_personale() as p, public.e_titolare() as t");
+      expect(rows[0]).toEqual({ p: true, t: false });
+    });
+  });
+});

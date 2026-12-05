@@ -3,13 +3,16 @@
 import { useActionState } from "react";
 import { useSearchParams } from "next/navigation";
 import { accedi, type StatoAccesso } from "./azioni";
+import { MINUTI_INATTIVITA } from "@/lib/instradamento";
 
 const iniziale: StatoAccesso = { errore: null };
 
 export function ModuloAccesso() {
   const parametri = useSearchParams();
   const da = parametri.get("da") ?? "/";
-  const disabilitato = parametri.get("motivo") === "non-abilitato";
+  const motivo = parametri.get("motivo");
+  const disabilitato = motivo === "non-abilitato";
+  const inattivo = motivo === "inattivita";
   const [stato, azione, inCorso] = useActionState(accedi, iniziale);
 
   return (
@@ -40,6 +43,11 @@ export function ModuloAccesso() {
       {disabilitato && !stato.errore && (
         <p role="status" className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
           Il tuo account non è abilitato. Rivolgiti al titolare.
+        </p>
+      )}
+      {inattivo && !stato.errore && (
+        <p role="status" className="rounded-lg bg-sky-50 px-3 py-2 text-sm text-sky-900">
+          Sei uscito automaticamente dopo {MINUTI_INATTIVITA} minuti senza attività. Accedi di nuovo.
         </p>
       )}
       {stato.errore && (

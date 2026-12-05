@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { decidiAccesso, destinazioneSicura, navigazioneCompleta, percorsoPubblico, ruoloAmmesso } from "@/lib/instradamento";
+import {
+  MINUTI_INATTIVITA,
+  decidiAccesso,
+  destinazioneSicura,
+  inattivitaScaduta,
+  motivoUscita,
+  navigazioneCompleta,
+  percorsoPubblico,
+  ruoloAmmesso,
+} from "@/lib/instradamento";
 
 describe("percorsoPubblico", () => {
   it("solo la pagina di accesso è pubblica", () => {
@@ -113,5 +122,42 @@ describe("navigazioneCompleta (quando il proxy può fare redirect)", () => {
     expect(decidiAccesso("/titolare", "", false, false)).toEqual({ tipo: "prosegui" });
     expect(decidiAccesso("/login", "", true, false)).toEqual({ tipo: "prosegui" });
     expect(decidiAccesso("/titolare", "", false, true)).toEqual({ tipo: "redirect", verso: "/login?da=%2Ftitolare" });
+  });
+});
+
+describe("uscita per inattività", () => {
+  const ora = 1_800_000_000_000;
+  const min = 60_000;
+
+  it("entro il limite la sessione resta aperta", () => {
+    expect(inattivitaScaduta(String(ora), ora)).toBe(false);
+    expect(inattivitaScaduta(String(ora - (MINUTI_INATTIVITA - 1) * min), ora)).toBe(false);
+  });
+
+  it("oltre il limite si esce", () => {
+    expect(inattivitaScaduta(String(ora - MINUTI_INATTIVITA * min), ora)).toBe(true);
+    expect(inattivitaScaduta(String(ora - 10 * 60 * min), ora)).toBe(true);
+  });
+
+  it("senza cookie, o con un cookie manomesso, si esce", () => {
+    for (const v of [undefined, "", "abc", "-5", "1e12", `${ora}x`, "9".repeat(20)]) {
+      expect(inattivitaScaduta(v, ora), String(v)).toBe(true);
+    }
+  });
+
+  it("un orario nel futuro (cookie falsificato) non allunga la sessione", () => {
+    expect(inattivitaScaduta(String(ora + 10 * min), ora)).toBe(true);
+    expect(inattivitaScaduta(String(ora + 30_000), ora)).toBe(false); // piccola differenza di orologio
+  });
+
+  it("il messaggio di uscita accetta solo motivi noti", () => {
+    expect(motivoUscita("inattivita")).toBe("inattivita");
+    expect(motivoUscita("<script>")).toBe("non-abilitato");
+    expect(motivoUscita(null)).toBe("non-abilitato");
+  });
+
+  it("dopo il login non si viene mandati alla pagina di verifica come destinazione", () => {
+    expect(destinazioneSicura("/verifica")).toBe("/");
+    expect(destinazioneSicura("/verifica?da=/titolare")).toBe("/");
   });
 });

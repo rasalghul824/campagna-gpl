@@ -41,6 +41,20 @@ $$;
 
 grant execute on function auth.uid() to anon, authenticated, service_role;
 
+-- Stessa definizione di Supabase: tutto il contenuto del token.
+create or replace function auth.jwt()
+returns jsonb
+language sql
+stable
+as $$
+  select coalesce(
+    nullif(current_setting('request.jwt.claim', true), ''),
+    nullif(current_setting('request.jwt.claims', true), '')
+  )::jsonb
+$$;
+
+grant execute on function auth.jwt() to anon, authenticated, service_role;
+
 -- Come su Supabase: tutte le nuove tabelle del schema public nascono
 -- con tutti i permessi per anon e authenticated. Le migrazioni devono
 -- toglierli esplicitamente: i test verificano che lo facciano.

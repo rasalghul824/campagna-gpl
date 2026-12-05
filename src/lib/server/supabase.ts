@@ -3,6 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { io } from "next/cache";
 import { envPubblico } from "@/lib/env";
+import { OPZIONI_COOKIE_SESSIONE } from "@/lib/cookie-sessione";
 
 /**
  * Client Supabase per Server Components e Server Actions.
@@ -17,6 +18,7 @@ export async function creaClientServer() {
   const cookieStore = await cookies();
 
   return createServerClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
+    cookieOptions: OPZIONI_COOKIE_SESSIONE,
     cookies: {
       getAll() {
         return cookieStore.getAll();

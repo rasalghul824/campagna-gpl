@@ -1,10 +1,11 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { destinazioneSicura } from "@/lib/instradamento";
+import { PERCORSO_VERIFICA, destinazioneSicura } from "@/lib/instradamento";
 import { schemaAccesso } from "@/lib/validazione";
 import { creaClientServer } from "@/lib/server/supabase";
-import { utenteCorrente } from "@/lib/server/utente";
+import { statoAccesso, utenteCorrente } from "@/lib/server/utente";
+import { cancellaAttivita, segnaAttivita } from "@/lib/server/attivita";
 import { registraAttivita } from "@/lib/server/registro";
 
 export type StatoAccesso = { errore: string | null };
@@ -26,14 +27,21 @@ export async function accedi(_prec: StatoAccesso, form: FormData): Promise<Stato
     return { errore: error.status === 429 ? "Troppi tentativi. Riprova tra qualche minuto." : CREDENZIALI_ERRATE };
   }
 
-  const utente = await utenteCorrente();
-  if (!utente) {
+  const accesso = await statoAccesso();
+  if (accesso.stato !== "ok" && accesso.stato !== "verifica-richiesta") {
     await supabase.auth.signOut();
     return { errore: "Questo account non è abilitato. Rivolgiti al titolare." };
   }
 
+  await segnaAttivita();
+  const destinazione = destinazioneSicura(form.get("da"));
+  if (accesso.stato === "verifica-richiesta") {
+    // Titolare: la password non basta, serve il codice. L'accesso si
+    // registra dopo la verifica (prima il database non gli fa scrivere nulla).
+    redirect(destinazione === "/" ? PERCORSO_VERIFICA : `${PERCORSO_VERIFICA}?da=${encodeURIComponent(destinazione)}`);
+  }
   await registraAttivita("accesso");
-  redirect(destinazioneSicura(form.get("da")));
+  redirect(destinazione);
 }
 
 export async function esci() {
@@ -41,5 +49,6 @@ export async function esci() {
   const utente = await utenteCorrente();
   if (utente) await registraAttivita("uscita");
   await supabase.auth.signOut();
+  await cancellaAttivita();
   redirect("/login");
 }

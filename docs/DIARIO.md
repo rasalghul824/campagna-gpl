@@ -244,3 +244,34 @@ qualunque cosa abbiano risposto le letture (che il database comunque filtra con 
 
 **Opzione da decidere:** spostare Supabase in Ohio annullerebbe il ritardo tra server e database; si fa con
 backup e ripristino, ma i dati sarebbero conservati negli USA (informativa da aggiornare).
+
+## 5 dicembre 2026 · Errore dopo il login
+
+Dopo l'accesso a volte compariva "This page couldn't load" (con ricarica tornava a posto). Nei log, poco dopo
+il login, il proxy rispondeva con redirect 307 a una richiesta di azione del server (POST con Next-Action):
+il navigatore di Next.js non la sa leggere. Ora il proxy non fa redirect alle azioni; le controlla
+`richiediUtente`, che manda al login chi non è collegato (e a `/esci` solo chi è disattivato). Le navigazioni
+interne (intestazioni RSC) invece Next.js le nasconde al proxy e ne segue i redirect da solo.
+
+## 5 dicembre 2026 · Sicurezza degli accessi
+
+Dopo un'analisi di sicurezza (SQL injection, XSS, cookie, scalata di privilegi: nessuna falla trovata),
+quattro rinforzi:
+
+**Registrazioni pubbliche chiuse** (impostazione di Supabase, controllata da `controlla-database`).
+
+**Verifica in due passaggi obbligatoria per il titolare.** Migrazione 0008: `ruolo_corrente()` riconosce il
+titolare solo se il token ha `aal = aal2` (codice dell'app di autenticazione confermato). Con la sola
+password il titolare vede solo il proprio profilo; tutto il resto è negato dal database. L'app lo porta a
+`/verifica` (prima volta: QR da inquadrare). Test sul database con sessioni aal1/aal2 e prova di sabotaggio.
+Emergenza: `npm run azzera-verifica`.
+
+**CSP e cookie httpOnly.** Regole di sicurezza dei contenuti in `next.config.ts` (script, connessioni,
+immagini e moduli solo da questo sito). Senza "nonce": richiederebbe di rinunciare alle pagine pre-generate,
+quindi `'unsafe-inline'` resta per gli script; la protezione principale contro il furto di sessione è che i
+cookie di Supabase ora sono `httpOnly` (l'app non usa Supabase dal browser).
+
+**Uscita per inattività dopo 20 minuti.** Decisa dal proxy con il cookie `campagna_attivita` (httpOnly,
+rinnovato a ogni richiesta; mancante, non valido o nel futuro = scaduto). Nel browser
+`controllo-inattivita.tsx` porta a `/esci?motivo=inattivita` allo scadere e, mentre si usa la pagina senza
+salvare, avvisa il server ogni 4 minuti tramite `/salute`.

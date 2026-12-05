@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
 import { creaClientServer } from "@/lib/server/supabase";
-import { PERCORSO_USCITA, type Ruolo } from "@/lib/instradamento";
+import { PERCORSO_USCITA, PERCORSO_VERIFICA, type Ruolo } from "@/lib/instradamento";
 
 export type Utente = {
   id: string;
@@ -10,19 +10,23 @@ export type Utente = {
   ruolo: Ruolo;
 };
 
-type StatoAccesso =
+export type StatoAccesso =
   | { stato: "anonimo" }
   | { stato: "non-abilitato" }
+  | { stato: "verifica-richiesta"; utente: Utente }
   | { stato: "ok"; utente: Utente };
 
 /**
  * Stato dell'accesso, letto una volta per richiesta.
  * "anonimo": nessuna sessione valida. "non-abilitato": sessione valida ma
- * profilo assente o disattivato dal titolare.
+ * profilo assente o disattivato dal titolare. "verifica-richiesta": è il
+ * titolare, ma ha inserito solo la password: deve ancora dare il codice
+ * dell'app di autenticazione (il database, fino ad allora, non gli dà
+ * alcun potere: vedi migrazione 0008).
  * Il profilo si legge con la sessione dell'utente, quindi passa per le
  * regole del database: nessuno può leggere il profilo di un altro.
  */
-const statoAccesso = cache(async function statoAccesso(): Promise<StatoAccesso> {
+export const statoAccesso = cache(async function statoAccesso(): Promise<StatoAccesso> {
   const supabase = await creaClientServer();
   const { data: auth } = await supabase.auth.getClaims();
   const id = auth?.claims?.sub;
@@ -35,7 +39,9 @@ const statoAccesso = cache(async function statoAccesso(): Promise<StatoAccesso> 
     .maybeSingle();
 
   if (error || !profilo || !profilo.attivo) return { stato: "non-abilitato" };
-  return { stato: "ok", utente: { id: profilo.id, nome: profilo.nome, ruolo: profilo.ruolo as Ruolo } };
+  const utente: Utente = { id: profilo.id, nome: profilo.nome, ruolo: profilo.ruolo as Ruolo };
+  if (utente.ruolo === "titolare" && auth?.claims?.aal !== "aal2") return { stato: "verifica-richiesta", utente };
+  return { stato: "ok", utente };
 });
 
 /** Chi è l'utente collegato; null se non ha fatto l'accesso o non è abilitato. */
@@ -55,6 +61,7 @@ export async function richiediUtente(): Promise<Utente> {
   const s = await statoAccesso();
   if (s.stato === "anonimo") redirect("/login");
   if (s.stato === "non-abilitato") redirect(PERCORSO_USCITA);
+  if (s.stato === "verifica-richiesta") redirect(PERCORSO_VERIFICA);
   return s.utente;
 }
 
