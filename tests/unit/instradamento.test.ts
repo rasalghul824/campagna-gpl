@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decidiAccesso, destinazioneSicura, percorsoPubblico, ruoloAmmesso } from "@/lib/instradamento";
+import { decidiAccesso, destinazioneSicura, navigazioneCompleta, percorsoPubblico, ruoloAmmesso } from "@/lib/instradamento";
 
 describe("percorsoPubblico", () => {
   it("solo la pagina di accesso è pubblica", () => {
@@ -87,5 +87,31 @@ describe("controllo di funzionamento /salute", () => {
 
   it("le altre pagine restano protette", () => {
     expect(decidiAccesso("/salutex", "", false)).toMatchObject({ tipo: "redirect" });
+  });
+});
+
+describe("navigazioneCompleta (quando il proxy può fare redirect)", () => {
+  const h = (valori: Record<string, string>) => new Headers(valori);
+
+  it("pagina caricata dal browser: sì", () => {
+    expect(navigazioneCompleta("GET", h({}))).toBe(true);
+    expect(navigazioneCompleta("HEAD", h({}))).toBe(true);
+  });
+
+  it("azione del server (POST con Next-Action): mai redirect dal proxy", () => {
+    expect(navigazioneCompleta("POST", h({ "next-action": "abc123" }))).toBe(false);
+    expect(navigazioneCompleta("POST", h({}))).toBe(false);
+  });
+
+  it("navigazioni interne e precaricamenti di Next.js: mai redirect dal proxy", () => {
+    expect(navigazioneCompleta("GET", h({ rsc: "1" }))).toBe(false);
+    expect(navigazioneCompleta("GET", h({ rsc: "1", "next-router-prefetch": "1" }))).toBe(false);
+    expect(navigazioneCompleta("GET", h({ "next-router-prefetch": "1" }))).toBe(false);
+  });
+
+  it("decidiAccesso lascia passare le richieste interne: ci pensa la pagina", () => {
+    expect(decidiAccesso("/titolare", "", false, false)).toEqual({ tipo: "prosegui" });
+    expect(decidiAccesso("/login", "", true, false)).toEqual({ tipo: "prosegui" });
+    expect(decidiAccesso("/titolare", "", false, true)).toEqual({ tipo: "redirect", verso: "/login?da=%2Ftitolare" });
   });
 });

@@ -47,12 +47,31 @@ export function destinazioneSicura(valore: unknown): string {
   return valore.length > 200 ? "/" : valore;
 }
 
+/**
+ * Il proxy può rispondere con un redirect solo quando il browser carica una
+ * pagina intera (GET normale). Le richieste interne di Next.js — azioni del
+ * server (POST con intestazione Next-Action), navigazioni e precaricamenti
+ * (intestazione RSC) — si aspettano una risposta in un formato speciale:
+ * un redirect 307 al loro posto fa comparire "This page couldn't load".
+ * Per quelle il controllo lo fanno la pagina o l'azione stessa
+ * (richiediUtente), con un redirect che il navigatore di Next.js capisce.
+ */
+export function navigazioneCompleta(metodo: string, intestazioni: { get(nome: string): string | null }): boolean {
+  if (metodo !== "GET" && metodo !== "HEAD") return false;
+  if (intestazioni.get("next-action") !== null) return false;
+  if (intestazioni.get("rsc") !== null) return false;
+  if (intestazioni.get("next-router-prefetch") !== null) return false;
+  return true;
+}
+
 /** Cosa fare con una richiesta, in base al fatto che l'utente abbia fatto l'accesso. */
 export function decidiAccesso(
   pathname: string,
   search: string,
   autenticato: boolean,
+  paginaIntera = true,
 ): { tipo: "prosegui" } | { tipo: "redirect"; verso: string } {
+  if (!paginaIntera) return { tipo: "prosegui" };
   if (pathname === PERCORSO_USCITA || pathname === PERCORSO_SALUTE) return { tipo: "prosegui" };
   if (percorsoPubblico(pathname)) {
     return autenticato ? { tipo: "redirect", verso: "/" } : { tipo: "prosegui" };

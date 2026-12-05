@@ -1,11 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { envPubblico } from "@/lib/env";
-import { decidiAccesso } from "@/lib/instradamento";
+import { decidiAccesso, navigazioneCompleta } from "@/lib/instradamento";
 
 /**
  * Eseguito prima di ogni pagina: rinnova la sessione se sta per scadere
  * e manda al login chi non ha fatto l'accesso.
+ * Redirect solo per pagine intere: vedi navigazioneCompleta.
  * È un primo filtro: ogni pagina e ogni azione ricontrolla comunque
  * l'utente sul server (vedi src/lib/server/utente.ts), e il database
  * ricontrolla una terza volta con le sue regole.
@@ -32,9 +33,16 @@ export async function aggiornaSessione(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const autenticato = Boolean(data?.claims?.sub);
 
-  const decisione = decidiAccesso(request.nextUrl.pathname, request.nextUrl.search, autenticato);
+  const decisione = decidiAccesso(
+    request.nextUrl.pathname,
+    request.nextUrl.search,
+    autenticato,
+    navigazioneCompleta(request.method, request.headers),
+  );
   if (decisione.tipo === "redirect") {
     const redirect = NextResponse.redirect(new URL(decisione.verso, request.url));
+    // Dipende da chi ha fatto l'accesso: non va mai conservato da cache intermedie.
+    redirect.headers.set("Cache-Control", "private, no-store");
     // Conserva i cookie di sessione appena rinnovati.
     risposta.cookies.getAll().forEach((c) => redirect.cookies.set(c));
     return redirect;
