@@ -1,8 +1,17 @@
 import "server-only";
 import { cache } from "react";
+import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
-import { creaClientServer } from "@/lib/server/supabase";
-import { PERCORSO_USCITA, PERCORSO_VERIFICA, type Ruolo } from "@/lib/instradamento";
+import { creaClientServer, rinnovoNecessario } from "@/lib/server/supabase";
+import {
+  COOKIE_ATTIVITA,
+  MINUTI_INATTIVITA_SERVER,
+  PERCORSO_SESSIONE,
+  PERCORSO_USCITA,
+  PERCORSO_VERIFICA,
+  inattivitaScaduta,
+  type Ruolo,
+} from "@/lib/instradamento";
 
 export type Utente = {
   id: string;
@@ -12,6 +21,8 @@ export type Utente = {
 
 export type StatoAccesso =
   | { stato: "anonimo" }
+  | { stato: "inattivo" }
+  | { stato: "da-rinnovare" }
   | { stato: "non-abilitato" }
   | { stato: "verifica-richiesta"; utente: Utente }
   | { stato: "ok"; utente: Utente };
@@ -30,7 +41,12 @@ export const statoAccesso = cache(async function statoAccesso(): Promise<StatoAc
   const supabase = await creaClientServer();
   const { data: auth } = await supabase.auth.getClaims();
   const id = auth?.claims?.sub;
-  if (!id) return { stato: "anonimo" };
+  if (!id) return rinnovoNecessario(supabase) ? { stato: "da-rinnovare" } : { stato: "anonimo" };
+
+  // Uscita per inattività: l'ora dell'ultima attività la scrive /sessione
+  // (segnale del browser), il login e la verifica; cookie httpOnly.
+  const attivita = (await cookies()).get(COOKIE_ATTIVITA)?.value;
+  if (inattivitaScaduta(attivita, Date.now(), MINUTI_INATTIVITA_SERVER)) return { stato: "inattivo" };
 
   const { data: profilo, error } = await supabase
     .from("profili")
@@ -51,15 +67,17 @@ export async function utenteCorrente(): Promise<Utente | null> {
 }
 
 /**
- * Per le pagine e le azioni riservate. Senza accesso si torna al login;
- * se la sessione c'è ma l'account è stato disattivato, /esci la chiude
- * e porta al login con un messaggio.
- * Il redirect qui (e non solo nel proxy) è quello che il navigatore di
- * Next.js gestisce bene anche durante navigazioni interne e azioni.
+ * Per le pagine e le azioni riservate: è il controllo d'accesso dell'app
+ * (non c'è un proxy davanti alle pagine), e il database ricontrolla con le
+ * sue regole. Senza accesso si torna al login; sessione ferma da troppo o
+ * account disattivato: /esci la chiude e porta al login con un messaggio;
+ * token scaduto: /sessione lo rinnova; titolare senza codice: /verifica.
  */
 export async function richiediUtente(): Promise<Utente> {
   const s = await statoAccesso();
   if (s.stato === "anonimo") redirect("/login");
+  if (s.stato === "inattivo") redirect(`${PERCORSO_USCITA}?motivo=inattivita`);
+  if (s.stato === "da-rinnovare") redirect(PERCORSO_SESSIONE);
   if (s.stato === "non-abilitato") redirect(PERCORSO_USCITA);
   if (s.stato === "verifica-richiesta") redirect(PERCORSO_VERIFICA);
   return s.utente;

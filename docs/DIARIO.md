@@ -275,3 +275,23 @@ cookie di Supabase ora sono `httpOnly` (l'app non usa Supabase dal browser).
 rinnovato a ogni richiesta; mancante, non valido o nel futuro = scaduto). Nel browser
 `controllo-inattivita.tsx` porta a `/esci?motivo=inattivita` allo scadere e, mentre si usa la pagina senza
 salvare, avvisa il server ogni 4 minuti tramite `/salute`.
+
+## 7 dicembre 2026 · Via il proxy: un secondo e mezzo in meno a ogni azione
+
+App in uso, ogni azione 3–5 s. Nei dettagli delle richieste di Netlify il tempo si divide così: la funzione
+edge che esegue il proxy (`___netlify-edge-handler-node-middleware`) impiega 1,2–1,5 s quasi ogni volta,
+anche per `/salute` senza cookie, dove il server vero risponde in 0,05 s. È l'avvio della funzione edge:
+le sue copie vivono poco e stanno vicino a chi chiama, quindi `tieni-caldo` (dall'Ohio) non le scalda per i
+telefoni in Italia.
+
+Tolto il proxy. Ciò che faceva:
+- **controllo d'accesso:** c'era già in ogni pagina, azione e route (`richiediUtente`), ora è l'unico in app;
+- **uscita per inattività:** spostata in `statoAccesso` (limite server 25 min, browser 20 min);
+- **rinnovo del token:** solo in `/sessione`. Il browser la chiama all'apertura della pagina e ogni 4 minuti di
+  attività; rinnova il token quando mancano meno di 30 minuti alla scadenza, quindi durante l'uso il token
+  non scade mai (30 > 25 + 4, verificato da un test). Altrove `creaClientServer()` blocca il rinnovo con una
+  risposta finta: Supabase dà un token di rinnovo nuovo a ogni uso e una pagina non può salvarlo; se lo
+  consumasse, l'utente verrebbe sbattuto fuori. Test con la vera libreria di Supabase. Ripiego, se mai una
+  pagina trovasse il token scaduto: redirect a `/sessione`, che rinnova e torna alla home.
+
+Nessuna modifica al database né ai dati.

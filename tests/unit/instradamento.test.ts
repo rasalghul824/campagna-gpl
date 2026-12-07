@@ -1,11 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   MINUTI_INATTIVITA,
-  decidiAccesso,
   destinazioneSicura,
   inattivitaScaduta,
   motivoUscita,
-  navigazioneCompleta,
   percorsoPubblico,
   ruoloAmmesso,
 } from "@/lib/instradamento";
@@ -62,69 +60,6 @@ describe("destinazioneSicura (dopo il login)", () => {
   });
 });
 
-describe("decidiAccesso (proxy)", () => {
-  it("manda al login chi non ha fatto l'accesso, ricordando dove voleva andare", () => {
-    expect(decidiAccesso("/titolare", "", false)).toEqual({ tipo: "redirect", verso: "/login?da=%2Ftitolare" });
-    expect(decidiAccesso("/", "", false)).toEqual({ tipo: "redirect", verso: "/login" });
-  });
-
-  it("lascia passare chi ha fatto l'accesso", () => {
-    expect(decidiAccesso("/titolare", "", true)).toEqual({ tipo: "prosegui" });
-  });
-
-  it("chi ha già fatto l'accesso non rivede la pagina di login", () => {
-    expect(decidiAccesso("/login", "", true)).toEqual({ tipo: "redirect", verso: "/" });
-    expect(decidiAccesso("/login", "", false)).toEqual({ tipo: "prosegui" });
-  });
-
-  it("l'uscita forzata è sempre raggiungibile (account disattivato con sessione ancora aperta)", () => {
-    expect(decidiAccesso("/esci", "", true)).toEqual({ tipo: "prosegui" });
-    expect(decidiAccesso("/esci", "", false)).toEqual({ tipo: "prosegui" });
-  });
-
-  it("dopo il login non si viene rimandati all'uscita", () => {
-    expect(destinazioneSicura("/esci")).toBe("/");
-  });
-});
-
-describe("controllo di funzionamento /salute", () => {
-  it("è sempre raggiungibile, con o senza accesso, e non è una destinazione dopo il login", () => {
-    expect(decidiAccesso("/salute", "", false)).toEqual({ tipo: "prosegui" });
-    expect(decidiAccesso("/salute", "", true)).toEqual({ tipo: "prosegui" });
-    expect(destinazioneSicura("/salute")).toBe("/");
-  });
-
-  it("le altre pagine restano protette", () => {
-    expect(decidiAccesso("/salutex", "", false)).toMatchObject({ tipo: "redirect" });
-  });
-});
-
-describe("navigazioneCompleta (quando il proxy può fare redirect)", () => {
-  const h = (valori: Record<string, string>) => new Headers(valori);
-
-  it("pagina caricata dal browser: sì", () => {
-    expect(navigazioneCompleta("GET", h({}))).toBe(true);
-    expect(navigazioneCompleta("HEAD", h({}))).toBe(true);
-  });
-
-  it("azione del server (POST con Next-Action): mai redirect dal proxy", () => {
-    expect(navigazioneCompleta("POST", h({ "next-action": "abc123" }))).toBe(false);
-    expect(navigazioneCompleta("POST", h({}))).toBe(false);
-  });
-
-  it("navigazioni interne e precaricamenti di Next.js: mai redirect dal proxy", () => {
-    expect(navigazioneCompleta("GET", h({ rsc: "1" }))).toBe(false);
-    expect(navigazioneCompleta("GET", h({ rsc: "1", "next-router-prefetch": "1" }))).toBe(false);
-    expect(navigazioneCompleta("GET", h({ "next-router-prefetch": "1" }))).toBe(false);
-  });
-
-  it("decidiAccesso lascia passare le richieste interne: ci pensa la pagina", () => {
-    expect(decidiAccesso("/titolare", "", false, false)).toEqual({ tipo: "prosegui" });
-    expect(decidiAccesso("/login", "", true, false)).toEqual({ tipo: "prosegui" });
-    expect(decidiAccesso("/titolare", "", false, true)).toEqual({ tipo: "redirect", verso: "/login?da=%2Ftitolare" });
-  });
-});
-
 describe("uscita per inattività", () => {
   const ora = 1_800_000_000_000;
   const min = 60_000;
@@ -157,6 +92,7 @@ describe("uscita per inattività", () => {
   });
 
   it("dopo il login non si viene mandati alla pagina di verifica come destinazione", () => {
+    expect(destinazioneSicura("/sessione")).toBe("/");
     expect(destinazioneSicura("/verifica")).toBe("/");
     expect(destinazioneSicura("/verifica?da=/titolare")).toBe("/");
   });

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { PERCORSO_USCITA } from "@/lib/instradamento";
+import { PERCORSO_SESSIONE, PERCORSO_USCITA } from "@/lib/instradamento";
 import { creaClientServer } from "@/lib/server/supabase";
 import { statoAccesso } from "@/lib/server/utente";
 import { PulsanteEsci } from "@/app/pulsante-esci";
@@ -26,6 +26,8 @@ export default function PaginaVerifica() {
 async function Contenuto() {
   const s = await statoAccesso();
   if (s.stato === "anonimo") redirect("/login");
+  if (s.stato === "inattivo") redirect(`${PERCORSO_USCITA}?motivo=inattivita`);
+  if (s.stato === "da-rinnovare") redirect(PERCORSO_SESSIONE);
   if (s.stato === "non-abilitato") redirect(PERCORSO_USCITA);
   if (s.stato === "ok") redirect("/");
 

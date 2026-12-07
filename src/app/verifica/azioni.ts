@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { PERCORSO_USCITA, destinazioneSicura } from "@/lib/instradamento";
+import { PERCORSO_SESSIONE, PERCORSO_USCITA, destinazioneSicura } from "@/lib/instradamento";
 import { creaClientServer } from "@/lib/server/supabase";
 import { statoAccesso } from "@/lib/server/utente";
 import { registraAttivita } from "@/lib/server/registro";
@@ -15,6 +15,8 @@ const CODICE_ERRATO = "Codice non valido o scaduto. Controlla l'app e riprova.";
 async function richiediVerificaInCorso() {
   const s = await statoAccesso();
   if (s.stato === "anonimo") redirect("/login");
+  if (s.stato === "inattivo") redirect(`${PERCORSO_USCITA}?motivo=inattivita`);
+  if (s.stato === "da-rinnovare") redirect(PERCORSO_SESSIONE);
   if (s.stato === "non-abilitato") redirect(PERCORSO_USCITA);
   if (s.stato === "ok") redirect("/");
   return s.utente;

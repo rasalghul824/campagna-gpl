@@ -27,13 +27,14 @@ export async function accedi(_prec: StatoAccesso, form: FormData): Promise<Stato
     return { errore: error.status === 429 ? "Troppi tentativi. Riprova tra qualche minuto." : CREDENZIALI_ERRATE };
   }
 
+  // Prima l'attività (sessione appena aperta), poi lo stato che la controlla.
+  await segnaAttivita();
   const accesso = await statoAccesso();
   if (accesso.stato !== "ok" && accesso.stato !== "verifica-richiesta") {
     await supabase.auth.signOut();
     return { errore: "Questo account non è abilitato. Rivolgiti al titolare." };
   }
 
-  await segnaAttivita();
   const destinazione = destinazioneSicura(form.get("da"));
   if (accesso.stato === "verifica-richiesta") {
     // Titolare: la password non basta, serve il codice. L'accesso si

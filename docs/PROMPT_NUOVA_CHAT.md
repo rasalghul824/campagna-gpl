@@ -44,13 +44,15 @@ della CI. Solo dopo dimmi cosa hai capito e cosa proponi.
 
 - **Next.js 16.5** (App Router, TypeScript, Tailwind 4) con `cacheComponents: true`. Attenzione: è diverso da
   quello che conosci. Leggi `node_modules/next/dist/docs/` prima di scrivere codice. In particolare:
-  il middleware si chiama **`src/proxy.ts`**; le pagine leggono sessione e parametri dentro `<Suspense>`;
+  **niente proxy/middleware** (su Netlify gratuito costava 1,2–1,5 s a richiesta: vedi DIARIO); le pagine leggono sessione e parametri dentro `<Suspense>`;
   `creaClientServer()` chiama **`await io()`** prima di leggere i cookie (altrimenti errore "Date.now() durante
   il prerendering"); dopo un'azione si aggiorna con `refresh()` da `next/cache`.
 - **Supabase** con `@supabase/ssr`, solo chiave *publishable* nell'app; la chiave *secret* serve solo agli script
   sul computer del titolare. Accesso con email e password, registrazione pubblica disattivata.
-- **Tre controlli in fila:** proxy (redirect al login) → ogni pagina/azione ricontrolla utente, profilo attivo e
-  ruolo (`src/lib/server/utente.ts`) → **regole RLS nel database**, che sono la vera difesa.
+- **Due controlli in fila:** ogni pagina/azione/route controlla utente, profilo attivo, inattività, verifica del
+  titolare e ruolo (`src/lib/server/utente.ts`) → **regole RLS nel database**, che sono la vera difesa.
+  Il token si rinnova **solo** in `/sessione` (segnale del browser, `controllo-inattivita.tsx`); altrove
+  `creaClientServer()` blocca il rinnovo (una pagina non può salvare il token nuovo).
 - **Logica pura e testata** in `src/lib/dominio/`: `targa.ts`, `rifornimento.ts`, `saldo.ts`, `inserimento.ts`,
   `lettura.ts`, `controlli.ts`, `premio.ts`, `ricerca.ts`, `csv.ts`, `backup.ts`, `ripristino.ts`, `regole.ts`.
 - **Codice solo-server** in `src/lib/server/` (ogni file importa `server-only`): `supabase.ts`, `utente.ts`,

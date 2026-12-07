@@ -25,11 +25,13 @@ Dettagli e test di ogni fase: [`docs/ROADMAP.md`](docs/ROADMAP.md). Decisioni e 
 [`docs/DIARIO.md`](docs/DIARIO.md). Messa in funzione: [`docs/INSTALLAZIONE.md`](docs/INSTALLAZIONE.md). Online (Netlify): [`docs/PUBBLICAZIONE.md`](docs/PUBBLICAZIONE.md).
 Collaudo e lancio: [`docs/COLLAUDO.md`](docs/COLLAUDO.md). Informativa (bozza): [`docs/INFORMATIVA.md`](docs/INFORMATIVA.md).
 
-## Sicurezza: tre controlli in fila
+## Sicurezza: due controlli in fila
 
-1. **Proxy** (`src/proxy.ts`): chi non ha fatto l'accesso viene mandato al login.
-2. **Pagine e azioni** (`src/lib/server/utente.ts`): ogni pagina ricontrolla utente, profilo attivo e ruolo.
-3. **Database** (`supabase/migrations/`): le regole RLS decidono cosa può leggere e scrivere ciascuno,
+Non c'è un proxy davanti alle pagine (su Netlify costava oltre un secondo a ogni richiesta).
+
+1. **Pagine e azioni** (`src/lib/server/utente.ts`): ogni pagina, azione e route controlla utente, profilo
+   attivo, inattività, verifica del titolare e ruolo. La sessione si rinnova solo in `/sessione`.
+2. **Database** (`supabase/migrations/`): le regole RLS decidono cosa può leggere e scrivere ciascuno,
    anche se qualcuno aggirasse l'app. Il registro attività non si può modificare né cancellare da nessuno.
 
 L'app usa solo la chiave *pubblicabile* di Supabase. La chiave *segreta* serve solo allo script che crea
@@ -60,7 +62,7 @@ Supabase che servono (`tests/db/shim-supabase.sql`). Su GitHub girano da soli a 
 | Percorso | Cosa fa |
 |---|---|
 | `supabase/migrations/` | Tabelle e regole di accesso del database |
-| `src/proxy.ts`, `src/lib/supabase-proxy.ts` | Rinnovo della sessione e redirect al login |
+| `src/app/sessione/route.ts`, `src/lib/sessione.ts` | Rinnovo della sessione e segnale di attività |
 | `src/lib/instradamento.ts` | Pagine pubbliche, aree per ruolo, redirect sicuri dopo il login |
 | `src/lib/env.ts`, `src/lib/server/env.ts` | Configurazione pubblica e segreta, validate |
 | `src/lib/dominio/controlli.ts` | Controlli di coerenza (avvisi, mai blocchi) e righe registrate diverse sulla foto |

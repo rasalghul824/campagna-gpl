@@ -17,14 +17,24 @@ export const PERCORSO_USCITA = "/esci";
 /** Controllo di funzionamento: risponde solo "ok", senza dati. Usato per tenere l'app pronta. */
 export const PERCORSO_SALUTE = "/salute";
 
+/** Rinnovo della sessione e segnale di attività (chiamato dal browser). */
+export const PERCORSO_SESSIONE = "/sessione";
+
 /** Seconda verifica del titolare (codice dell'app di autenticazione). */
 export const PERCORSO_VERIFICA = "/verifica";
 
 /** Pagine dove non c'è (ancora) una sessione da sorvegliare per inattività. */
 export const PERCORSI_SENZA_SESSIONE: readonly string[] = ["/login", PERCORSO_USCITA];
 
-/** Dopo quanti minuti senza usare l'app si viene fatti uscire. */
+/** Dopo quanti minuti senza usare l'app si viene fatti uscire (controllo nel browser). */
 export const MINUTI_INATTIVITA = 20;
+
+/**
+ * Limite controllato dal server. Un po' più largo di quello del browser:
+ * il server sa dell'attività solo dal segnale periodico (ogni 4 minuti),
+ * quindi la sua informazione può essere qualche minuto indietro.
+ */
+export const MINUTI_INATTIVITA_SERVER = MINUTI_INATTIVITA + 5;
 
 /** Cookie con l'ora dell'ultima attività (lo legge e lo scrive solo il server). */
 export const COOKIE_ATTIVITA = "campagna_attivita";
@@ -82,46 +92,9 @@ export function destinazioneSicura(valore: unknown): string {
     percorsoPubblico(percorso) ||
     percorso === PERCORSO_USCITA ||
     percorso === PERCORSO_SALUTE ||
+    percorso === PERCORSO_SESSIONE ||
     percorso === PERCORSO_VERIFICA
   )
     return "/";
   return valore.length > 200 ? "/" : valore;
-}
-
-/**
- * Il proxy non risponde con un redirect alle azioni del server (POST con
- * intestazione Next-Action): si aspettano una risposta in un formato
- * speciale e un 307 al loro posto fa comparire "This page couldn't load".
- * Per quelle il controllo lo fa l'azione stessa (richiediUtente), con un
- * redirect che il navigatore di Next.js capisce.
- * Nota: alle navigazioni interne (intestazioni RSC) Next.js nasconde quelle
- * intestazioni al proxy e segue da sé i suoi redirect; i controlli su RSC
- * qui sotto restano solo per sicurezza, se un giorno arrivassero.
- */
-export function navigazioneCompleta(metodo: string, intestazioni: { get(nome: string): string | null }): boolean {
-  if (metodo !== "GET" && metodo !== "HEAD") return false;
-  if (intestazioni.get("next-action") !== null) return false;
-  if (intestazioni.get("rsc") !== null) return false;
-  if (intestazioni.get("next-router-prefetch") !== null) return false;
-  return true;
-}
-
-/** Cosa fare con una richiesta, in base al fatto che l'utente abbia fatto l'accesso. */
-export function decidiAccesso(
-  pathname: string,
-  search: string,
-  autenticato: boolean,
-  paginaIntera = true,
-): { tipo: "prosegui" } | { tipo: "redirect"; verso: string } {
-  if (!paginaIntera) return { tipo: "prosegui" };
-  if (pathname === PERCORSO_USCITA || pathname === PERCORSO_SALUTE) return { tipo: "prosegui" };
-  if (percorsoPubblico(pathname)) {
-    return autenticato ? { tipo: "redirect", verso: "/" } : { tipo: "prosegui" };
-  }
-  if (autenticato) return { tipo: "prosegui" };
-  const da = destinazioneSicura(`${pathname}${search}`);
-  return {
-    tipo: "redirect",
-    verso: da === "/" ? "/login" : `/login?da=${encodeURIComponent(da)}`,
-  };
 }
