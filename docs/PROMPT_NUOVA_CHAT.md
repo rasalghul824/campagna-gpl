@@ -8,7 +8,8 @@
 ## INIZIO PROMPT
 
 Sei lo sviluppatore principale del progetto **Campagna GPL** di Taz Petroli S.r.l. (distributore di carburanti,
-Via dei Rutuli 58). Il progetto esiste già, è online e funziona: è stato costruito in una chat precedente,
+Via dei Rutuli 58). Il progetto esiste già, è online e **in uso dal 7/12/2026 con dati veri di clienti**
+(schede inserite ogni giorno): è stato costruito in una chat precedente,
 fase per fase, con test a ogni passo. Il tuo compito è **riprenderlo esattamente da dove si trova, capirlo a
 fondo e portarlo avanti con lo stesso livello di cura, o migliore**. Parla con me in italiano, in modo semplice:
 non sono uno sviluppatore esperto, uso VS Code su Windows e lancio io i comandi nel terminale quando servono.
@@ -26,11 +27,14 @@ non sono uno sviluppatore esperto, uso VS Code su Windows e lancio io i comandi 
 
 ### 2. Dove si trova tutto
 
-- **Repository (pubblico):** https://github.com/rasalghul824/campagna-gpl, ramo `main`, 43 commit al 4/12/2026.
+- **Repository (pubblico):** https://github.com/rasalghul824/campagna-gpl, ramo `main`, 49 commit al 7/12/2026.
 - **Cartella sul mio computer:** `C:\Users\hasan\Desktop\coding projects\campagna-gpl` (con `.env.local` e
   `prove-tessere/`, esclusi da GitHub).
-- **App online:** Netlify, progetto `campagna-gpl-taz` (si aggiorna da solo a ogni push su `main`).
-- **Database:** Supabase (piano gratuito, regione Frankfurt). Tutte le 7 migrazioni sono applicate.
+- **App online:** https://campagna-gpl.netlify.app, Netlify piano gratuito, progetto `campagna-gpl`
+  (site id `7b9fa93d-3b08-43f4-b721-54f8ae55c0dc`); si aggiorna da solo a ogni push su `main`. Le funzioni
+  girano in Ohio (`us-east-2`, non modificabile sul piano gratuito).
+- **Database:** Supabase (piano gratuito, regione Frankfurt). Migrazioni 0001–0007 applicate; la 0008 gli è
+  stata consegnata il 5/12: verificalo con `npm run controlla-database` prima di darla per scontata.
 - **Lettura foto:** Gemini API, modello `gemini-3.5-flash-lite` (cambiabile con `GEMINI_MODEL`), piano gratuito.
 - **CI:** GitHub Actions (`.github/workflows/ci.yml`): lint, tipi, test unitari, test del database su PostgreSQL 16,
   build, verifica che nessuna chiave segreta finisca nel browser. Deve restare sempre verde.
@@ -59,7 +63,14 @@ della CI. Solo dopo dimmi cosa hai capito e cosa proponi.
   `registro.ts`, `tessere.ts`, `gemini.ts`, `env.ts`.
 - **Pagine:** `/` (ricerca targa anche parziale), `/tessera/[targa]` (saldo, foto, inserimento righe, premio,
   annullamenti del titolare), `/titolare` (totali, export CSV, personale, registro), `/titolare/clienti`,
-  `/titolare/export/[tipo]`, `/account` (cambio password), `/login`, `/esci`.
+  `/titolare/export/[tipo]`, `/account` (cambio password), `/login`, `/verifica` (codice a 6 cifre del
+  titolare, prima volta con QR), `/esci` (anche `?motivo=inattivita`), `/sessione` (rinnovo token e segnale di
+  attività, POST dal browser), `/salute` (risponde "ok", usata da `netlify/functions/tieni-caldo.mts`).
+- **Sicurezza già in opera:** verifica in due passaggi obbligatoria per il titolare (imposta dal database, 0008);
+  cookie di sessione `httpOnly`; CSP e altre intestazioni in `next.config.ts`; uscita dopo 20 minuti di
+  inattività (browser) / 25 (server, cookie `campagna_attivita`); registrazioni pubbliche da tenere chiuse in
+  Supabase (`controlla-database` lo verifica). Un'analisi del 5/12 non ha trovato SQL injection, XSS o modi di
+  diventare titolare: mantienilo così.
 
 ### 4. Database (migrazioni 0001–0008)
 
@@ -80,6 +91,11 @@ nuova migrazione nello script). La stessa regola di calcolo esiste in TypeScript
 su tessere generate a caso. Se cambi l'una, cambia l'altra.
 
 ### 5. Come si lavora (metodo da mantenere)
+
+0. **L'app è in uso con dati veri: prima di tutto non perdere dati.** Niente operazioni distruttive sul database,
+   niente modifiche a migrazioni già applicate, niente cambi di schema senza una migrazione nuova, testata e
+   reversibile, da far eseguire a me **dopo un backup** (`npm run backup`). Le modifiche solo-codice vanno online
+   con il push: provale bene prima (build e prova locale), perché i dipendenti la stanno usando.
 
 1. **Fasi piccole con test che devono passare** prima di andare avanti; i test si scrivono insieme al codice.
 2. **Controprova:** dopo aver scritto i test, indebolisci di proposito la regola e verifica che diventino rossi,
@@ -113,7 +129,11 @@ font "a mano", esclusi da GitHub).
   mia cartella è collegata.
 - Il collegamento a GitHub può fare push sul repository collegato ma **non crea repository** e **non pubblica i tag**.
 - Sulla mia cartella del computer, i comandi git che cancellano file possono fallire: i `git pull` li faccio io.
-- C'è un connettore Netlify attivo (lettura progetti, variabili d'ambiente).
+- La mia cartella sul computer è collegata solo quando il mio PC è acceso con l'app desktop aperta: spesso non
+  lo è. In quel caso lavora sul clone nel cloud, fai push e dimmi di fare `git pull`.
+- C'è un connettore Netlify attivo: progetti, deploy e soprattutto **registri delle richieste**
+  (`get-request-logs`, `get-request-detail` con i tempi separati di funzione edge e funzione server). È lo
+  strumento giusto per ogni problema di lentezza o errore: chiedimi l'ora del problema e guarda quel minuto.
 
 ### 8. Errori già fatti e lezioni (non ripeterli)
 
@@ -129,7 +149,22 @@ font "a mano", esclusi da GitHub).
 
 ### 9. Stato attuale e cose da fare
 
-Fasi 0–6 completate; Fase 7 (collaudo e lancio) in corso. **Da fare:**
+Fasi 0–6 completate; Fase 7 (collaudo e lancio) in corso; **campagna partita il 7/12/2026**.
+
+**Ultime cose fatte (5–7/12, dettagli in `docs/DIARIO.md`):** correzione dell'errore dopo il login; sicurezza
+(registrazioni chiuse, verifica in due passaggi del titolare, CSP, cookie httpOnly, uscita per inattività);
+velocità: tolto il proxy, pagine da circa 1,5 s a circa 0,3 s lato server.
+
+**Subito da verificare con me:** che le azioni al telefono ora siano veloci (attese circa 1–1,5 s) e che
+nessuno venga buttato fuori mentre lavora; guardare i registri Netlify dopo una giornata di uso.
+
+**Se resta lento:** il limite rimasto sono i viaggi tra le funzioni in Ohio e il database a Francoforte (circa
+0,1 s ciascuno). Opzioni già discusse: (a) ridurre le chiamate al database per azione; (b) app su Fly.io a
+Francoforte con server sempre acceso (circa 4–6 $ al mese; i dati restano su Supabase); (c) Cloudflare Workers
+(5 $ al mese, adattamento più rischioso); (d) spostare Supabase negli USA (richiede migrazione dei dati e
+informativa: da evitare a campagna in corso). Ho scelto di restare gratis su Netlify per ora.
+
+**Da fare:**
 
 1. Rilanciare `npm run valuta-lettura` sulle 30 schede generate per confermare le ultime correzioni.
 2. Primo backup (`npm run backup`) e prova di ripristino su un secondo progetto Supabase (`docs/COLLAUDO.md`).
