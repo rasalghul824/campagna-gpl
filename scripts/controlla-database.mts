@@ -89,6 +89,16 @@ console.log("\nControllo database\n");
   else ok("0008 verifica in due passaggi obbligatoria per il titolare");
 }
 
+// 0009 · correzione ed eliminazione delle tessere (la funzione risponde con un rifiuto: con la
+// chiave segreta non c'è un utente del personale, quindi non tocca nulla)
+{
+  const { error } = await db.rpc("elimina_tessera", { p_id: 0, p_motivo: "controllo" });
+  const archivio = await db.from("tessere_eliminate").select("id").limit(1);
+  if (nonTrovata(error) || archivio.error) {
+    ko("Correzione ed eliminazione delle tessere non disponibili", esegui("20261214000009_correzione_tessere.sql"));
+  } else ok("0009 correzione ed eliminazione delle tessere");
+}
+
 // Registrazioni pubbliche: devono essere chiuse (gli account li crea solo il titolare).
 {
   const r = await fetch(`${url}/auth/v1/settings`, { headers: { apikey: chiave } }).catch(() => null);

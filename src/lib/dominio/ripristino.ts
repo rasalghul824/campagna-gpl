@@ -9,10 +9,17 @@
  * buon fine per intero o non cambia nulla.
  */
 
-export const TABELLE_RIPRISTINO = ["profili", "tessere", "rifornimenti", "bonus", "registro_attivita"] as const;
+export const TABELLE_RIPRISTINO = [
+  "profili",
+  "tessere",
+  "rifornimenti",
+  "bonus",
+  "registro_attivita",
+  "tessere_eliminate", // dalla migrazione 0009: nei backup più vecchi manca (si ripristina vuota)
+] as const;
 export type DatiRipristino = Record<(typeof TABELLE_RIPRISTINO)[number], Record<string, unknown>[]>;
 
-const CON_IDENTITY = new Set(["tessere", "rifornimenti", "bonus", "registro_attivita"]);
+const CON_IDENTITY = new Set(["tessere", "rifornimenti", "bonus", "registro_attivita", "tessere_eliminate"]);
 
 function etichettaSicura(testo: string): string {
   for (let i = 0; ; i++) {

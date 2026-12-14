@@ -39,7 +39,10 @@ if ((count ?? 0) > 0) {
 }
 
 const leggi = (nome: string) => JSON.parse(readFileSync(join(cartella, `${nome}.json`), "utf8"));
-const dati = Object.fromEntries(TABELLE_RIPRISTINO.map((t) => [t, leggi(t)])) as DatiRipristino;
+// I backup fatti prima della migrazione 0009 non hanno l'archivio delle tessere eliminate.
+const leggiTabella = (nome: string) =>
+  nome === "tessere_eliminate" && !existsSync(join(cartella, `${nome}.json`)) ? [] : leggi(nome);
+const dati = Object.fromEntries(TABELLE_RIPRISTINO.map((t) => [t, leggiTabella(t)])) as DatiRipristino;
 const account = leggi("account") as { id: string; email?: string }[];
 const nomi = new Map((dati.profili as { id: string; nome: string }[]).map((p) => [p.id, p.nome]));
 

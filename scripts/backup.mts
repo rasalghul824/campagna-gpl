@@ -14,6 +14,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createClient } from "@supabase/supabase-js";
 import { confrontaBackup, type SaldoLive, type TabelleBackup } from "../src/lib/dominio/backup";
+import { TABELLE_RIPRISTINO } from "../src/lib/dominio/ripristino";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const chiave = process.env.SUPABASE_SECRET_KEY;
@@ -52,7 +53,7 @@ console.log(`\nBackup in backup/${nome}\n`);
 const riepilogo: Record<string, { righe: number; sha256: string }> = {};
 const dati: Record<string, Record<string, unknown>[]> = {};
 
-for (const tabella of ["profili", "tessere", "rifornimenti", "bonus", "registro_attivita"]) {
+for (const tabella of TABELLE_RIPRISTINO) {
   const righe = await tutta(tabella);
   dati[tabella] = righe;
   const testo = JSON.stringify(righe, null, 1);

@@ -55,6 +55,12 @@ beforeAll(async () => {
     [titolare, id],
   );
   await origine.query("insert into public.registro_attivita (utente_id, azione, dettagli) values ($1, 'accesso', '{\"nota\":\"$ripristino0$\"}')", [mario]);
+  // Una tessera eliminata (migrazione 0009): la sua copia nell'archivio va ripristinata.
+  await origine.query("insert into public.tessere (targa, creata_da) values ('ERR0RE1', $1)", [mario]);
+  await origine.query("select set_config('request.jwt.claim.sub', $1, false)", [titolare]);
+  await origine.query("select set_config('request.jwt.claims', $1, false)", [JSON.stringify({ sub: titolare, aal: "aal2" })]);
+  await origine.query("select public.elimina_tessera((select id from public.tessere where targa = 'ERR0RE1'), 'targa sbagliata')");
+  await origine.query("select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false)");
 
   destinazione = await preparaDatabase("test_ripristino_destinazione");
 });
@@ -67,6 +73,7 @@ afterAll(async () => {
 describe("ripristino da backup", () => {
   it("ricostruisce dati, date, autori, annullamenti e saldi identici", async () => {
     const dati = await esporta(origine);
+    expect(dati.tessere_eliminate).toHaveLength(1);
     // Gli account si ricreano prima, con gli stessi id (come fa `npm run ripristina`).
     const account = await origine.query("select id, email from auth.users");
     for (const a of account.rows) await destinazione.query("insert into auth.users (id, email) values ($1, $2)", [a.id, a.email]);
