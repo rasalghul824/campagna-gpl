@@ -33,8 +33,8 @@ non sono uno sviluppatore esperto, uso VS Code su Windows e lancio io i comandi 
 - **App online:** https://campagna-gpl.netlify.app, Netlify piano gratuito, progetto `campagna-gpl`
   (site id `7b9fa93d-3b08-43f4-b721-54f8ae55c0dc`); si aggiorna da solo a ogni push su `main`. Le funzioni
   girano in Ohio (`us-east-2`, non modificabile sul piano gratuito).
-- **Database:** Supabase (piano gratuito, regione Frankfurt). Migrazioni 0001–0007 applicate; la 0008 gli è
-  stata consegnata il 5/12: verificalo con `npm run controlla-database` prima di darla per scontata.
+- **Database:** Supabase (piano gratuito, regione Frankfurt). Migrazioni 0001–0009 applicate (al 14/12,
+  confermato dal titolare con `npm run controlla-database`).
 - **Lettura foto:** Gemini API, modello `gemini-3.5-flash-lite` (cambiabile con `GEMINI_MODEL`), piano gratuito.
 - **CI:** GitHub Actions (`.github/workflows/ci.yml`): lint, tipi, test unitari, test del database su PostgreSQL 16,
   build, verifica che nessuna chiave segreta finisca nel browser. Deve restare sempre verde.
