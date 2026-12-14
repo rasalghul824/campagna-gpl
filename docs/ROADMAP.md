@@ -138,6 +138,22 @@ cambio password per tutti (con verifica della password attuale).
 - [x] Password nuova: almeno 10 caratteri, non banale, ripetuta uguale, diversa dalla vecchia
 - [ ] Dal telefono una targa si trova in un paio di secondi (da provare con i dati veri)
 
+## Correzione ed eliminazione delle tessere ✅
+
+**Costruito:** migrazione 0009 (`correggi_tessera`, `elimina_tessera`, archivio `tessere_eliminate`, nota nella
+vista di riepilogo); "Correggi tessera" ed "Elimina tessera" nella pagina della tessera; tessere eliminate e
+correzioni nel pannello del titolare; archivio incluso in backup e ripristino; controllo in `controlla-database`.
+
+**Test che devono passare:**
+- [x] Tessera vuota: la corregge o la elimina anche un dipendente; con righe o premi (anche annullati) solo il titolare
+- [x] Correggendo la targa righe e saldo restano sulla tessera; la vecchia targa torna libera
+- [x] Rifiutate: targa già usata, targa non valida, numero già assegnato, nessuna modifica, motivo mancante
+- [x] Anonimi, account disattivati e titolare senza codice: niente correzioni né eliminazioni
+- [x] Eliminazione: copia completa nell'archivio, voce nel registro; l'archivio non si modifica né si cancella
+- [x] Modifiche e cancellazioni dirette restano vietate a tutti, anche impostando a mano il permesso interno
+- [x] Per eliminare si riscrive la targa; ripristino da backup con l'archivio
+- [ ] Provata dal telefono dopo aver eseguito la migrazione 0009 su Supabase
+
 ## Fase 7 · Collaudo e lancio (in corso)
 
 **Costruito:** `npm run backup` (tutte le tabelle + account, con impronte SHA-256) che si controlla da solo

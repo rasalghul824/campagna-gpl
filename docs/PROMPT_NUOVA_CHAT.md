@@ -72,7 +72,7 @@ della CI. Solo dopo dimmi cosa hai capito e cosa proponi.
   Supabase (`controlla-database` lo verifica). Un'analisi del 5/12 non ha trovato SQL injection, XSS o modi di
   diventare titolare: mantienilo così.
 
-### 4. Database (migrazioni 0001–0008)
+### 4. Database (migrazioni 0001–0009)
 
 | Migrazione | Contenuto |
 |---|---|
@@ -84,6 +84,7 @@ della CI. Solo dopo dimmi cosa hai capito e cosa proponi.
 | 0006 premio_sicuro | `registra_premio`; blocco sulla tessera; premio con 0 litri rifiutato (niente doppioni, anche simultanei) |
 | 0007 ricerca_e_pannello | vista con `ultimo_rifornimento` e `ultimo_premio` |
 | 0008 titolare_verifica_due_passaggi | `ruolo_corrente()` riconosce il titolare solo con sessione `aal2` (codice app di autenticazione); `/verifica` nell'app, `npm run azzera-verifica` per emergenze |
+| 0009 correzione_tessere | `correggi_tessera` (targa, numero, nota) ed `elimina_tessera` con motivo; tessera vuota: tutto il personale, con righe o premi: solo il titolare; copia delle eliminate in `tessere_eliminate` (solo aggiunte, letta dal titolare); modifiche e cancellazioni dirette sempre vietate |
 
 Regola: **una migrazione già applicata non si modifica mai**; ogni cambiamento è una migrazione nuova, da far
 eseguire a me nell'SQL Editor di Supabase, e poi `npm run controlla-database` (va aggiunto il controllo della

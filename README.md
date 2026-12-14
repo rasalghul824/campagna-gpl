@@ -19,6 +19,7 @@ Si passa alla fase successiva solo quando tutti i test della fase sono verdi.
 - [x] **Fase 4 · Controlli e conferma:** avvisi su date all'indietro, righe doppie, righe saltate, righe già registrate modificate a penna (segnalate al titolare)
 - [x] **Fase 5 · Registro premi:** pulsante "Premio dato" che azzera il conteggio, conferma obbligatoria sotto i 500 L, doppio premio impossibile, annullamenti del titolare con motivo
 - [x] **Fase 6 · Ricerca e pannello:** ricerca con parte della targa, elenco clienti (anche "solo da premiare"), totali della campagna, export per Excel, disattivazione del personale, cambio password
+- [x] **Correzione tessere:** targa, numero e nota si correggono; una tessera creata per errore si elimina (con copia nell'archivio del titolare). Tessera vuota: chiunque del personale; con righe o premi: solo il titolare. Motivo obbligatorio, tutto nel registro. Migrazione 0009
 - [ ] **Fase 7 · Collaudo e lancio:** pronti backup con controllo, prova di ripristino (testata), app installabile sul telefono, guide per Netlify e collaudo, bozza di informativa. Restano le prove sul campo: vedi [`docs/COLLAUDO.md`](docs/COLLAUDO.md)
 
 Dettagli e test di ogni fase: [`docs/ROADMAP.md`](docs/ROADMAP.md). Decisioni e motivazioni:

@@ -295,3 +295,36 @@ Tolto il proxy. Ciò che faceva:
   pagina trovasse il token scaduto: redirect a `/sessione`, che rinnova e torna alla home.
 
 Nessuna modifica al database né ai dati.
+
+## 14 dicembre 2026 · Correggere ed eliminare le tessere
+
+Richiesta: poter correggere una tessera creata con la targa sbagliata, o eliminarla del tutto. Finora il
+database lo vietava a tutti (la targa era fissa e le tessere si potevano solo disattivare).
+
+**Come.** Migrazione 0009 con due funzioni, `correggi_tessera` (targa, numero, nota) ed `elimina_tessera`.
+Le modifiche e le cancellazioni dirette restano vietate a tutti, chiave segreta compresa: i blocchi esistenti
+lasciano passare solo l'operazione che una delle due funzioni sta facendo, su quella tessera, in quella
+transazione (impostazione interna `campagna.correzione_tessera` / `campagna.eliminazione_tessera`). Il
+personale comunque non ha il permesso di cancellare o di cambiare la targa: anche impostando a mano quel
+valore non succede nulla (c'è un test).
+
+**Chi.** Tessera vuota (nessuna riga e nessun premio, nemmeno annullati): chiunque del personale, perché è il
+caso del dipendente che ha appena sbagliato a scrivere e non ha valore per imbrogliare. Con righe o premi:
+solo il titolare (con il codice, migrazione 0008). La funzione blocca la tessera (`for update`) prima di
+controllare, così nessuno aggiunge righe nel frattempo.
+
+**Tracce.** Motivo obbligatorio (3–200 caratteri). Il registro attività annota prima e dopo della correzione,
+e per l'eliminazione targa, conteggi e motivo. Della tessera eliminata resta una copia completa (tessera, righe,
+premi) nella nuova tabella `tessere_eliminate`: la legge solo il titolare (pannello → "Tessere eliminate"),
+non si modifica né si cancella. Il registro non bastava: ha un limite di 4000 byte per evento. La tabella è
+entrata nel backup e nel ripristino (i backup più vecchi, senza il file, si ripristinano con l'archivio vuoto).
+
+**Nell'app.** Nella pagina della tessera, "Correggi tessera" ed "Elimina tessera" (per eliminare si riscrive
+la targa, per evitare tocchi distratti). Se la nuova targa ha già una sua tessera la correzione è rifiutata:
+unire due tessere non è previsto (si annullano le righe di una e si reinseriscono sull'altra). La nota della
+tessera ora si vede nell'intestazione (aggiunta alla vista `riepilogo_tessere`).
+
+**Test.** 13 test nuovi sul database e 9 unitari. Controprova: togliendo il controllo "solo il titolare se
+la tessera non è vuota" diventano rossi 3 test; lasciando passare qualunque cancellazione di righe ne
+diventano rossi 2 (anche quello vecchio della Fase 1). Test del database eseguiti in locale con PostgreSQL 16
+temporaneo (`embedded-postgres`, fuori dal progetto).
