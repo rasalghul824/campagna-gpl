@@ -31,7 +31,20 @@ const ETICHETTE: Record<string, string> = {
   premio_dato: "premio dato",
   modifica_personale: "personale modificato",
   cambio_password: "password cambiata",
+  correggi_tessera: "tessera corretta",
+  elimina_tessera: "✕ tessera eliminata",
 };
+
+type Dettagli = { targa?: unknown; motivo?: unknown; prima?: { targa?: unknown } };
+
+/** Testo aggiuntivo per correzioni ed eliminazioni: targa precedente e motivo. */
+function spiegazione(azione: string, d: Dettagli | null): string {
+  if (!d || (azione !== "correggi_tessera" && azione !== "elimina_tessera")) return "";
+  const prima = azione === "correggi_tessera" && typeof d.prima?.targa === "string" && d.prima.targa !== d.targa
+    ? ` (era ${d.prima.targa})`
+    : "";
+  return `${prima}${typeof d.motivo === "string" ? ` · «${d.motivo}»` : ""}`;
+}
 
 const formatoData = new Intl.DateTimeFormat("it-IT", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Rome" });
 const numero = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 2 });
@@ -50,10 +63,16 @@ async function Pannello() {
       .limit(40),
     elencoClienti(),
     elencoPremi(),
+    // Se la migrazione 0009 manca, la tabella non c'è: si mostra semplicemente un elenco vuoto.
+    supabase
+      .from("tessere_eliminate")
+      .select("id, targa, motivo, eliminata_da, eliminata_il, dati")
+      .order("eliminata_il", { ascending: false })
+      .limit(20),
   ]);
   letture.catch(() => {}); // gestito sotto, dopo il controllo del ruolo
   const titolare = await richiediTitolare();
-  const [{ data: profili }, { data: eventi }, clienti, premi] = await letture;
+  const [{ data: profili }, { data: eventi }, clienti, premi, { data: eliminate }] = await letture;
 
   const nomi = new Map((profili ?? []).map((p) => [p.id, p.nome]));
   const s = statisticheCampagna(clienti, premi);
@@ -124,11 +143,15 @@ async function Pannello() {
               <li key={e.id} className="flex justify-between gap-4 px-4 py-3 text-sm">
                 <span className={e.azione === "riga_diversa_su_foto" ? "font-medium text-red-700" : ""}>
                   {nomi.get(e.utente_id) ?? "?"} · {ETICHETTE[e.azione] ?? e.azione}
-                  {typeof e.dettagli?.targa === "string" && (
-                    <Link href={`/tessera/${e.dettagli.targa}`} className="ml-1 underline">
-                      {e.dettagli.targa}
-                    </Link>
-                  )}
+                  {typeof e.dettagli?.targa === "string" &&
+                    (e.azione === "elimina_tessera" ? (
+                      <span className="ml-1 font-mono">{e.dettagli.targa}</span>
+                    ) : (
+                      <Link href={`/tessera/${e.dettagli.targa}`} className="ml-1 underline">
+                        {e.dettagli.targa}
+                      </Link>
+                    ))}
+                  <span className="text-zinc-600">{spiegazione(e.azione, e.dettagli)}</span>
                 </span>
                 <time className="shrink-0 text-zinc-600">{formatoData.format(new Date(e.creato_il))}</time>
               </li>
@@ -136,6 +159,34 @@ async function Pannello() {
           </ul>
         )}
       </section>
+
+      {(eliminate ?? []).length > 0 && (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-lg font-medium">Tessere eliminate</h2>
+          <p className="text-xs text-zinc-500">
+            Copia di quello che c&apos;era sulla tessera quando è stata eliminata (ultime 20). Non si può modificare.
+          </p>
+          <ul className="divide-y divide-zinc-200 rounded-xl border border-zinc-200 text-sm">
+            {(eliminate ?? []).map((t) => {
+              const righe = (t.dati?.rifornimenti ?? []) as { litri: number; annullato_il: string | null }[];
+              const valide = righe.filter((r) => r.annullato_il === null);
+              const litri = valide.reduce((somma, r) => somma + Number(r.litri), 0);
+              const premi = ((t.dati?.bonus ?? []) as unknown[]).length;
+              return (
+                <li key={t.id} className="flex flex-wrap justify-between gap-2 px-4 py-3">
+                  <span>
+                    <span className="font-mono font-medium">{t.targa}</span> · {nomi.get(t.eliminata_da) ?? "?"} · «{t.motivo}»
+                    <span className="block text-xs text-zinc-500">
+                      {valide.length} righe valide ({numero.format(litri)} L) · {premi} premi
+                    </span>
+                  </span>
+                  <time className="shrink-0 text-zinc-600">{formatoData.format(new Date(t.eliminata_il))}</time>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
     </>
   );
 }

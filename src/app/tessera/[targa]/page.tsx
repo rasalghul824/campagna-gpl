@@ -12,6 +12,8 @@ import { InserimentoTessera } from "./inserimento-tessera";
 import { PulsantePremio } from "./pulsante-premio";
 import { AnnullaVoce } from "./annulla-voce";
 import { NuovaTessera } from "./nuova-tessera";
+import { GestioneTessera } from "./gestione-tessera";
+import { puoModificareTessera } from "@/lib/dominio/correzione";
 
 const litri = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 2 });
 const data = new Intl.DateTimeFormat("it-IT", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" });
@@ -63,7 +65,22 @@ async function Contenuto({ params }: { params: Promise<{ targa: string }> }) {
           {tessera.numero ? `Tessera n° ${tessera.numero}` : "Tessera senza numero"}
           {!tessera.attiva && " · disattivata"}
         </p>
+        {tessera.nota && <p className="text-sm text-zinc-700">Nota: {tessera.nota}</p>}
       </header>
+
+      {puoModificareTessera(utente.ruolo, righe.length, bonus.length) ? (
+        <GestioneTessera
+          key={`${tessera.numero}-${tessera.nota}`}
+          tesseraId={tessera.id}
+          targa={tessera.targa}
+          numero={tessera.numero}
+          nota={tessera.nota}
+          righe={righe.length}
+          premi={bonus.length}
+        />
+      ) : (
+        <p className="text-xs text-zinc-500">Targa sbagliata? Ora che la tessera ha delle righe può correggerla solo il titolare.</p>
+      )}
 
       <section className="grid grid-cols-2 gap-3">
         <div className={`rounded-xl border p-4 ${tessera.dirittoBonus ? "border-green-400 bg-green-50" : "border-zinc-200"}`}>

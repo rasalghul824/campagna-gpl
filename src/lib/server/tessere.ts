@@ -13,6 +13,7 @@ export type Riepilogo = {
   dirittoBonus: boolean;
   ultimoRifornimento: string | null;
   ultimoPremio: string | null;
+  nota: string | null;
 };
 
 export type Rifornimento = {
@@ -42,6 +43,7 @@ type RigaRiepilogo = {
   diritto_bonus: boolean;
   ultimo_rifornimento?: string | null;
   ultimo_premio?: string | null;
+  nota?: string | null; // dalla migrazione 0009
 };
 
 function versoRiepilogo(r: RigaRiepilogo): Riepilogo {
@@ -57,6 +59,7 @@ function versoRiepilogo(r: RigaRiepilogo): Riepilogo {
     dirittoBonus: r.diritto_bonus,
     ultimoRifornimento: r.ultimo_rifornimento ?? null,
     ultimoPremio: r.ultimo_premio ?? null,
+    nota: r.nota ?? null,
   };
 }
 

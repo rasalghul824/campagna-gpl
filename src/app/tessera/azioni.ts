@@ -13,6 +13,7 @@ import { interpretaLettura, tipoImmagine, type EsitoLettura } from "@/lib/domini
 import { prossimaRiga } from "@/lib/dominio/inserimento";
 import { motivoValido } from "@/lib/dominio/premio";
 import { oggiItalia } from "@/lib/dominio/rifornimento";
+import { confermaEliminazione, leggiNumeroTessera, validaCorrezione } from "@/lib/dominio/correzione";
 import {
   DIMENSIONE_MASSIMA_FOTO,
   LetturaNonRiuscita,
@@ -69,14 +70,9 @@ export async function creaTessera(_prec: StatoSemplice, form: FormData): Promise
   const esito = controllaTarga(String(form.get("targa") ?? ""));
   if (!esito.valida) return { errore: esito.errore };
 
-  const numeroGrezzo = String(form.get("numero") ?? "").trim();
-  let numero: number | null = null;
-  if (numeroGrezzo) {
-    if (!/^\d{1,9}$/.test(numeroGrezzo) || Number(numeroGrezzo) === 0) {
-      return { errore: "Numero tessera non valido" };
-    }
-    numero = Number(numeroGrezzo);
-  }
+  const letto = leggiNumeroTessera(form.get("numero"));
+  if (!letto.ok) return { errore: "Numero tessera non valido" };
+  const numero = letto.numero;
 
   const supabase = await creaClientServer();
   const { error } = await supabase.from("tessere").insert({ targa: esito.targa, numero });
@@ -253,4 +249,85 @@ export async function annullaVoce(_prec: StatoSemplice, form: FormData): Promise
   }
   refresh();
   return { errore: null };
+}
+
+/** Errori comuni delle funzioni di correzione ed eliminazione del database. */
+function messaggioErroreTessera(error: { code?: string; message: string }, operazione: string): string {
+  if (error.code === "22023" || error.code === "23505" || error.code === "42501" || error.code === "P0002") {
+    if (error.code === "23505" && /tessere_targa_key/.test(error.message)) return "Questa targa ha già una sua tessera";
+    if (error.code === "23505" && /tessere_numero_key/.test(error.message)) return "Questo numero tessera è già assegnato a un'altra targa";
+    return error.message;
+  }
+  if (error.code === "PGRST202" || error.code === "42883") {
+    return "Il database non è aggiornato (manca la migrazione 0009). Avvisa il titolare: npm run controlla-database.";
+  }
+  return `${operazione} non riuscita (codice ${error.code ?? "?"}). Riprova.`;
+}
+
+/**
+ * Corregge targa, numero e nota di una tessera. Chi può farlo lo decide il
+ * database: il titolare sempre, gli altri solo se la tessera è ancora vuota.
+ */
+export async function correggiTessera(_prec: StatoSemplice, form: FormData): Promise<StatoSemplice> {
+  await richiediUtente();
+  const tesseraId = Number(form.get("tesseraId"));
+  if (!Number.isInteger(tesseraId) || tesseraId <= 0) return { errore: "Tessera non valida" };
+
+  const supabase = await creaClientServer();
+  const { data: attuale } = await supabase
+    .from("tessere")
+    .select("targa, numero, nota")
+    .eq("id", tesseraId)
+    .maybeSingle();
+  if (!attuale) return { errore: "Tessera non trovata (forse è stata eliminata)" };
+
+  const esito = validaCorrezione(attuale, {
+    targa: form.get("targa"),
+    numero: form.get("numero"),
+    nota: form.get("nota"),
+    motivo: form.get("motivo"),
+  });
+  if (!esito.valida) return { errore: esito.errore };
+
+  const { data, error } = await supabase.rpc("correggi_tessera", {
+    p_id: tesseraId,
+    p_targa: esito.dati.targa,
+    p_numero: esito.dati.numero,
+    p_nota: esito.dati.nota,
+    p_motivo: esito.motivo,
+  });
+  if (error) {
+    console.error(`[tessere] correzione ${tesseraId} non riuscita: ${error.code} ${error.message}`);
+    return { errore: messaggioErroreTessera(error, "Correzione") };
+  }
+  const nuova = String(data);
+  if (nuova !== attuale.targa) redirect(`/tessera/${nuova}`);
+  refresh();
+  return { errore: null };
+}
+
+/**
+ * Elimina una tessera con le sue righe e i suoi premi. Il database ne tiene
+ * una copia nell'archivio (visibile al titolare) e annota tutto nel registro.
+ */
+export async function eliminaTessera(_prec: StatoSemplice, form: FormData): Promise<StatoSemplice> {
+  await richiediUtente();
+  const tesseraId = Number(form.get("tesseraId"));
+  if (!Number.isInteger(tesseraId) || tesseraId <= 0) return { errore: "Tessera non valida" };
+  const motivo = motivoValido(form.get("motivo"));
+  if (!motivo) return { errore: "Scrivi il motivo dell'eliminazione (almeno 3 caratteri)" };
+
+  const supabase = await creaClientServer();
+  const { data: tessera } = await supabase.from("tessere").select("targa").eq("id", tesseraId).maybeSingle();
+  if (!tessera) return { errore: "Tessera non trovata (forse è già stata eliminata)" };
+  if (!confermaEliminazione(tessera.targa, form.get("conferma"))) {
+    return { errore: `Per confermare riscrivi la targa ${tessera.targa}` };
+  }
+
+  const { error } = await supabase.rpc("elimina_tessera", { p_id: tesseraId, p_motivo: motivo });
+  if (error) {
+    console.error(`[tessere] eliminazione ${tesseraId} non riuscita: ${error.code} ${error.message}`);
+    return { errore: messaggioErroreTessera(error, "Eliminazione") };
+  }
+  redirect(`/?eliminata=${encodeURIComponent(tessera.targa)}`);
 }
