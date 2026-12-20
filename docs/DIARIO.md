@@ -348,4 +348,4 @@ inesistenti; serve anche il codice della verifica in due passaggi). Il conteggio
 (`conteggioRifornimenti` in `src/lib/server/tessere.ts`, che legge solo l'id della tessera delle righe valide):
 nessuna migrazione, niente da applicare su Supabase.
 
-**Test.** 3 test unitari nuovi in `tests/unit/pannello.test.ts`.
+**Test.** 3 test unitari nuovi (`tests/unit/pannello.test.ts`) e 2 sul database (`tests/db/pannello.test.ts`: conteggio giusto per il titolare senza righe annullate; nulla per titolare senza codice, anonimi e account disattivati). Controprova: togliendo l'ordine per rifornimenti diventano rossi 2 test unitari; contando anche le righe annullate diventa rosso il test sul database. Suite completa: 209 test verdi.
