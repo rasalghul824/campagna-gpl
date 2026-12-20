@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { cellaCsv, creaCsv } from "@/lib/dominio/csv";
-import { ordinaClienti, preparaRicerca, statisticheCampagna, type ClienteRiepilogo } from "@/lib/dominio/ricerca";
+import { contaRifornimenti, ordinaClienti, preparaRicerca, statisticheCampagna, type ClienteRiepilogo } from "@/lib/dominio/ricerca";
 
-const cliente = (targa: string, extra: Partial<ClienteRiepilogo> = {}): ClienteRiepilogo => ({
+const cliente = (targa: string, extra: Partial<ClienteRiepilogo & { rifornimenti: number }> = {}): ClienteRiepilogo & { rifornimenti?: number } => ({
   targa,
   attiva: true,
   litriTotali: 100,
@@ -64,6 +64,33 @@ describe("ordinaClienti", () => {
   it("ordina per rifornimento più recente, con chi non ne ha in fondo", () => {
     const lista = [cliente("AA111AA", { ultimoRifornimento: null }), cliente("BB111BB", { ultimoRifornimento: "2026-12-03" }), cliente("CC111CC", { ultimoRifornimento: "2026-12-01" })];
     expect(ordinaClienti(lista, "recenti").map((c) => c.targa)).toEqual(["BB111BB", "CC111CC", "AA111AA"]);
+  });
+});
+
+describe("clienti più fedeli", () => {
+  it("conta i rifornimenti per tessera", () => {
+    const conteggio = contaRifornimenti([1, 2, 1, 3, 1, 2]);
+    expect([...conteggio.entries()].sort()).toEqual([[1, 3], [2, 2], [3, 1]]);
+    expect(contaRifornimenti([]).size).toBe(0);
+  });
+
+  it("ordina per numero di rifornimenti, senza mettere prima chi ha il premio", () => {
+    const lista = [
+      cliente("AA111AA", { rifornimenti: 2, dirittoBonus: true, litriDisponibili: 510 }),
+      cliente("BB111BB", { rifornimenti: 9 }),
+      cliente("CC111CC", { rifornimenti: 0 }),
+      cliente("DD111DD"),
+    ];
+    expect(ordinaClienti(lista, "rifornimenti").map((c) => c.targa)).toEqual(["BB111BB", "AA111AA", "CC111CC", "DD111DD"]);
+  });
+
+  it("a parità di rifornimenti vince chi ha più litri, poi la targa", () => {
+    const lista = [
+      cliente("ZZ111ZZ", { rifornimenti: 4, litriTotali: 100 }),
+      cliente("MM111MM", { rifornimenti: 4, litriTotali: 180 }),
+      cliente("AA111AA", { rifornimenti: 4, litriTotali: 100 }),
+    ];
+    expect(ordinaClienti(lista, "rifornimenti").map((c) => c.targa)).toEqual(["MM111MM", "AA111AA", "ZZ111ZZ"]);
   });
 });
 

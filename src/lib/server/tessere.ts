@@ -1,5 +1,6 @@
 import "server-only";
 import { creaClientServer } from "@/lib/server/supabase";
+import { contaRifornimenti } from "@/lib/dominio/ricerca";
 
 export type Riepilogo = {
   id: number;
@@ -172,6 +173,20 @@ export async function elencoPremi(): Promise<PremioElenco[]> {
     annullato: b.annullato_il !== null,
     motivo: b.motivo_annullamento,
   }));
+}
+
+/**
+ * Numero di rifornimenti validi (righe non annullate) per tessera, per la
+ * classifica dei clienti più fedeli. Si usa solo nelle pagine del titolare,
+ * che prima chiamano richiediTitolare(). Legge solo l'id della tessera di
+ * ogni riga, quindi resta leggera anche con molte righe.
+ */
+export async function conteggioRifornimenti(): Promise<Map<number, number>> {
+  const supabase = await creaClientServer();
+  const righe = await tutte<{ tessera_id: number }>((da, a) =>
+    supabase.from("rifornimenti").select("tessera_id").is("annullato_il", null).order("id").range(da, a),
+  );
+  return contaRifornimenti(righe.map((r) => Number(r.tessera_id)));
 }
 
 export type RifornimentoElenco = Rifornimento & { tesseraId: number };

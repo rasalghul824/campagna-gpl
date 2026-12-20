@@ -2,8 +2,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { richiediTitolare } from "@/lib/server/utente";
 import { creaClientServer } from "@/lib/server/supabase";
-import { elencoClienti, elencoPremi } from "@/lib/server/tessere";
-import { statisticheCampagna } from "@/lib/dominio/ricerca";
+import { conteggioRifornimenti, elencoClienti, elencoPremi } from "@/lib/server/tessere";
+import { ordinaClienti, statisticheCampagna } from "@/lib/dominio/ricerca";
 import { AttivaAccount } from "./attiva-account";
 
 export default function PaginaTitolare() {
@@ -63,6 +63,7 @@ async function Pannello() {
       .limit(40),
     elencoClienti(),
     elencoPremi(),
+    conteggioRifornimenti(),
     // Se la migrazione 0009 manca, la tabella non c'è: si mostra semplicemente un elenco vuoto.
     supabase
       .from("tessere_eliminate")
@@ -72,10 +73,14 @@ async function Pannello() {
   ]);
   letture.catch(() => {}); // gestito sotto, dopo il controllo del ruolo
   const titolare = await richiediTitolare();
-  const [{ data: profili }, { data: eventi }, clienti, premi, { data: eliminate }] = await letture;
+  const [{ data: profili }, { data: eventi }, clienti, premi, conteggio, { data: eliminate }] = await letture;
 
   const nomi = new Map((profili ?? []).map((p) => [p.id, p.nome]));
   const s = statisticheCampagna(clienti, premi);
+  const fedeli = ordinaClienti(
+    clienti.map((c) => ({ ...c, rifornimenti: conteggio.get(c.id) ?? 0 })).filter((c) => c.rifornimenti > 0),
+    "rifornimenti",
+  ).slice(0, 5);
 
   const riquadri: [string, string, boolean?][] = [
     ["Tessere", `${s.tessereAttive}${s.tessere !== s.tessereAttive ? ` / ${s.tessere}` : ""}`],
@@ -112,6 +117,36 @@ async function Pannello() {
         <a href="/titolare/export/premi" download className="rounded-lg border border-zinc-300 px-4 py-2">
           Scarica premi
         </a>
+      </section>
+
+      <section className="flex flex-col gap-2">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="text-lg font-medium">Clienti più fedeli</h2>
+          <Link href="/titolare/clienti?ordine=rifornimenti" className="text-sm underline">
+            Classifica completa
+          </Link>
+        </div>
+        {fedeli.length === 0 ? (
+          <p className="text-sm text-zinc-600">Nessun rifornimento registrato.</p>
+        ) : (
+          <ol className="divide-y divide-zinc-200 rounded-xl border border-zinc-200">
+            {fedeli.map((c, i) => (
+              <li key={c.id}>
+                <Link href={`/tessera/${c.targa}`} className="flex items-center justify-between gap-3 px-4 py-3 text-sm hover:bg-zinc-50">
+                  <span>
+                    <span className="mr-2 text-zinc-500">{i + 1}.</span>
+                    <span className="font-mono text-base tracking-wider">{c.targa}</span>
+                    {!c.attiva && <span className="ml-2 text-xs text-zinc-500">disattivata</span>}
+                  </span>
+                  <span className="text-right">
+                    <span className="font-semibold">{c.rifornimenti}</span> {c.rifornimenti === 1 ? "rifornimento" : "rifornimenti"}
+                    <span className="block text-xs text-zinc-500">{numero.format(c.litriTotali)} L in totale</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        )}
       </section>
 
       <section className="flex flex-col gap-2">

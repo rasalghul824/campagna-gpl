@@ -58,11 +58,28 @@ export function statisticheCampagna(clienti: readonly ClienteRiepilogo[], premi:
   };
 }
 
-export type Ordine = "litri" | "targa" | "recenti";
+export type Ordine = "litri" | "targa" | "recenti" | "rifornimenti";
 
-/** Ordina l'elenco: prima chi ha diritto al premio, poi secondo la scelta. */
-export function ordinaClienti<T extends ClienteRiepilogo>(clienti: readonly T[], ordine: Ordine): T[] {
+/**
+ * Quanti rifornimenti validi ha ogni tessera: riceve l'id della tessera di
+ * ogni riga NON annullata (una riga della scheda = un rifornimento).
+ */
+export function contaRifornimenti(tessereDelleRighe: readonly number[]): Map<number, number> {
+  const conteggio = new Map<number, number>();
+  for (const id of tessereDelleRighe) conteggio.set(id, (conteggio.get(id) ?? 0) + 1);
+  return conteggio;
+}
+
+/**
+ * Ordina l'elenco. "rifornimenti" è la classifica dei clienti più fedeli:
+ * conta solo il numero di rifornimenti (a parità, più litri, poi la targa).
+ * Negli altri ordini chi ha diritto al premio viene sempre per primo.
+ */
+export function ordinaClienti<T extends ClienteRiepilogo & { rifornimenti?: number }>(clienti: readonly T[], ordine: Ordine): T[] {
   return [...clienti].sort((a, b) => {
+    if (ordine === "rifornimenti") {
+      return (b.rifornimenti ?? 0) - (a.rifornimenti ?? 0) || b.litriTotali - a.litriTotali || a.targa.localeCompare(b.targa);
+    }
     if (a.dirittoBonus !== b.dirittoBonus) return a.dirittoBonus ? -1 : 1;
     if (ordine === "targa") return a.targa.localeCompare(b.targa);
     if (ordine === "recenti") return (b.ultimoRifornimento ?? "").localeCompare(a.ultimoRifornimento ?? "");

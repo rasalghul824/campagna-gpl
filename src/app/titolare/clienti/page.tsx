@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { richiediTitolare } from "@/lib/server/utente";
-import { elencoClienti } from "@/lib/server/tessere";
+import { conteggioRifornimenti, elencoClienti } from "@/lib/server/tessere";
 import { ordinaClienti, type Ordine } from "@/lib/dominio/ricerca";
 import { SOGLIA_LITRI } from "@/lib/dominio/regole";
 
@@ -24,6 +24,7 @@ export default function PaginaClienti({ searchParams }: PageProps<"/titolare/cli
 
 const ORDINI: { valore: Ordine; etichetta: string }[] = [
   { valore: "litri", etichetta: "Più litri" },
+  { valore: "rifornimenti", etichetta: "Più fedeli" },
   { valore: "recenti", etichetta: "Più recenti" },
   { valore: "targa", etichetta: "Targa A–Z" },
 ];
@@ -34,11 +35,14 @@ async function Elenco({ searchParams }: { searchParams: Promise<Record<string, s
   const ordine: Ordine = ORDINI.some((o) => o.valore === parametri.ordine) ? (parametri.ordine as Ordine) : "litri";
   const soloPremio = parametri.solo === "premio";
 
-  const tutti = await elencoClienti();
+  const [tutti, conteggio] = await Promise.all([elencoClienti(), conteggioRifornimenti()]);
   const clienti = ordinaClienti(
-    tutti.filter((c) => !soloPremio || (c.dirittoBonus && c.attiva)),
+    tutti
+      .filter((c) => !soloPremio || (c.dirittoBonus && c.attiva))
+      .map((c) => ({ ...c, rifornimenti: conteggio.get(c.id) ?? 0 })),
     ordine,
   );
+  const classifica = ordine === "rifornimenti";
   const link = (o: Ordine, solo: boolean) => `/titolare/clienti?ordine=${o}${solo ? "&solo=premio" : ""}`;
 
   return (
@@ -63,20 +67,25 @@ async function Elenco({ searchParams }: { searchParams: Promise<Record<string, s
 
       <p className="text-sm text-zinc-600">
         {clienti.length} {clienti.length === 1 ? "tessera" : "tessere"}
+        {classifica && " · in ordine di numero di rifornimenti (righe annullate escluse)"}
       </p>
 
       {clienti.length === 0 ? (
         <p className="text-sm text-zinc-600">Nessuna tessera.</p>
       ) : (
         <ul className="divide-y divide-zinc-200 rounded-xl border border-zinc-200">
-          {clienti.map((c) => (
+          {clienti.map((c, i) => (
             <li key={c.id}>
               <Link href={`/tessera/${c.targa}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-zinc-50">
                 <span>
+                  {classifica && <span className="mr-2 inline-block w-7 text-right text-sm text-zinc-500">{i + 1}.</span>}
                   <span className="font-mono text-lg tracking-wider">{c.targa}</span>
                   {!c.attiva && <span className="ml-2 text-xs text-zinc-500">disattivata</span>}
                   <span className="block text-xs text-zinc-500">
-                    {c.ultimoRifornimento ? `ultimo rifornimento ${data.format(new Date(`${c.ultimoRifornimento}T00:00:00Z`))}` : "nessun rifornimento"}
+                    <span className={classifica ? "font-medium text-zinc-900" : ""}>
+                      {c.rifornimenti} {c.rifornimenti === 1 ? "rifornimento" : "rifornimenti"}
+                    </span>
+                    {c.ultimoRifornimento && ` · ultimo ${data.format(new Date(`${c.ultimoRifornimento}T00:00:00Z`))}`}
                     {c.bonusDati > 0 && ` · ${c.bonusDati} premi`}
                   </span>
                 </span>

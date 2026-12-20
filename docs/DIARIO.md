@@ -328,3 +328,24 @@ tessera ora si vede nell'intestazione (aggiunta alla vista `riepilogo_tessere`).
 la tessera non è vuota" diventano rossi 3 test; lasciando passare qualunque cancellazione di righe ne
 diventano rossi 2 (anche quello vecchio della Fase 1). Test del database eseguiti in locale con PostgreSQL 16
 temporaneo (`embedded-postgres`, fuori dal progetto).
+
+## 20 dicembre 2026 · Clienti più fedeli
+
+Richiesta: vedere subito quante volte ha fatto rifornimento ogni cliente, per sapere chi sono i più fedeli.
+Solo per il titolare.
+
+**Cosa si vede.** Nel pannello del titolare, il riquadro "Clienti più fedeli" con i primi 5 e il link alla
+classifica completa. Nell'elenco clienti, il nuovo ordine "Più fedeli" (`/titolare/clienti?ordine=rifornimenti`)
+con la posizione in classifica; su ogni riga dell'elenco, in qualunque ordine, il numero di rifornimenti.
+Nell'export "Scarica clienti" la nuova colonna "Rifornimenti".
+
+**Come si conta.** Un rifornimento = una riga valida della scheda; le righe annullate non contano. A parità di
+rifornimenti viene prima chi ha più litri in totale, poi la targa. In questa classifica non si mettono in cima
+i clienti da premiare (negli altri ordini sì, come prima).
+
+**Chi lo vede.** Pagine e export erano già solo del titolare (`richiediTitolare`: al dipendente risultano
+inesistenti; serve anche il codice della verifica in due passaggi). Il conteggio si fa nell'app
+(`conteggioRifornimenti` in `src/lib/server/tessere.ts`, che legge solo l'id della tessera delle righe valide):
+nessuna migrazione, niente da applicare su Supabase.
+
+**Test.** 3 test unitari nuovi in `tests/unit/pannello.test.ts`.

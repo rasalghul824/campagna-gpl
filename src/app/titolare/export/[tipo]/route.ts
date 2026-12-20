@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { utenteCorrente } from "@/lib/server/utente";
-import { elencoClienti, elencoPremi, elencoRifornimenti, nomiPersonale } from "@/lib/server/tessere";
+import { conteggioRifornimenti, elencoClienti, elencoPremi, elencoRifornimenti, nomiPersonale } from "@/lib/server/tessere";
 import { creaCsv } from "@/lib/dominio/csv";
 import { oggiItalia } from "@/lib/dominio/rifornimento";
 import { SOGLIA_LITRI } from "@/lib/dominio/regole";
@@ -17,10 +17,11 @@ export async function GET(_request: NextRequest, { params }: RouteContext<"/tito
   let csv: string;
 
   if (tipo === "clienti") {
-    const clienti = await elencoClienti();
+    const [clienti, conteggio] = await Promise.all([elencoClienti(), conteggioRifornimenti()]);
     csv = creaCsv(clienti, [
       { titolo: "Targa", valore: (c) => c.targa },
       { titolo: "Attiva", valore: (c) => c.attiva },
+      { titolo: "Rifornimenti", valore: (c) => conteggio.get(c.id) ?? 0 },
       { titolo: "Litri totali", valore: (c) => c.litriTotali },
       { titolo: `Litri raccolti (su ${SOGLIA_LITRI})`, valore: (c) => c.litriDisponibili },
       { titolo: "Ha diritto al premio", valore: (c) => c.dirittoBonus },
